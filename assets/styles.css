@@ -445,6 +445,11 @@ main { flex: 1; padding: 28px 20px 56px; }
     padding: 12px 15px; margin: 8px 0 15px; font-size: 14.4px; line-height: 1.75;
 }
 
+/* ملاحظات تحت خطوات المقال */
+.article-notes { margin-top: 22px; padding-top: 4px; border-top: 1px solid var(--line-2); }
+.article-notes > h3:first-child, .article-notes > p:first-child { margin-top: 16px; }
+.article-notes ol li > span[dir] { font-weight: 600; color: var(--ink-1); }
+
 /* خطوات إنجليزية داخل صفحة عربية */
 .ltr-steps { text-align: left; }
 .ltr-steps ol li { flex-direction: row; }

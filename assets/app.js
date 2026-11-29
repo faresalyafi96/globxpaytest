@@ -120,6 +120,14 @@ function aSteps(a) {
     return a.steps || [];
 }
 
+/* ملاحظات تُعرض تحت خطوات المقال */
+function aNotes(a) {
+    if (lang === 'en' && typeof CUSTOMER_INFO_NOTES_EN !== 'undefined' && CUSTOMER_INFO_NOTES_EN[a.id]) {
+        return CUSTOMER_INFO_NOTES_EN[a.id];
+    }
+    return a.notes || '';
+}
+
 function aSummary(a) {
     const c = aContent(a);
     if (c === a.content) return a.summary;
@@ -676,6 +684,16 @@ function viewArticle(id) {
           ) + (ltr ? '</div>' : '')
         : '';
 
+    /* الملاحظات تحت الخطوات — بدون أزرار نسخ داخلها */
+    const notes = aNotes(a);
+    let notesBlock = '';
+    if (notes) {
+        const prevCopy = SHOW_STEP_COPY;
+        SHOW_STEP_COPY = false;
+        notesBlock = `<div class="article-notes">${formatContent(notes)}</div>`;
+        SHOW_STEP_COPY = prevCopy;
+    }
+
     $('view').innerHTML = `
         <div class="wrap">
             ${crumbs([
@@ -696,6 +714,7 @@ function viewArticle(id) {
 
             <article class="prose">
                 ${stepsBlock}
+                ${notesBlock}
                 ${(!artSteps.length && aContent(a)) ? formatContent(aContent(a)) : ''}
                 ${shots(a.images, a.copyableImages)}
             </article>

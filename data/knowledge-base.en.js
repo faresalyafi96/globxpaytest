@@ -1040,6 +1040,27 @@ const FORM_STEPS_EN = {
 };
 
 
+/* Customer information form notes (shown under the steps) — English */
+const CUSTOMER_INFO_NOTES_EN = {
+    'customerInfo.undertaking': `Kindly note the following requirements regarding Jordanian customers' identification documents:
+
+1. Expired Identification Documents:
+In cases where the customer's identification document has expired, the only acceptable supporting document is a valid passport. No other supporting documents will be accepted.
+
+2. Damaged or Unclear Identification Documents:
+In cases where the identification document is physically damaged or contains information that is difficult to read, the following documents may be accepted:
+• Sanad Application: A clear copy of the identification document obtained through the Sanad application, including the barcode. This is the preferred option.
+• Valid Driving License: May be accepted as an alternative supporting document.
+
+3. ID Renewal Period:
+For cases involving damaged identification documents, the maximum allowed period for providing a renewed ID is 14 days.`
+};
+
+/* البحث بالإنجليزية يشمل الملاحظات أيضاً */
+Object.entries(CUSTOMER_INFO_NOTES_EN).forEach(([id, notes]) => {
+    if (ARTICLES_EN[id]) ARTICLES_EN[id].content += '\n\n' + notes;
+});
+
 /* Customer information form steps — English translations */
 const CUSTOMER_INFO_STEPS_EN = {
     'customerInfo.undertaking': [
