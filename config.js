@@ -35,6 +35,11 @@ const config = {
                 'صفحة "Card deliveries" تحتوي على أسعار التوصيل لجميع الدول',
                 'تأكد من اختيار الصفحة الصحيحة حسب الجهة التي يتبع لها العميل قبل إخباره بالسعر'
             ]
+        },
+        {
+            name: 'تنزيل ملف Globx Agent Networks للعملاء داخل الأردن',
+            file: 'GlobXpay Agent Networks - Jordan.xlsx',
+            steps: []
         }
     ]
 };

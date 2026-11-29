@@ -1018,7 +1018,8 @@ const FORMS_EN = {
     'تنزيل ملف Charge Back': 'Chargeback form',
     'تنزيل ملف Globx Agent Networks': 'GlobXpay agent networks',
     'GlobXpay-Aramex Delivery Charges': 'GlobXpay–Aramex delivery charges',
-    'أسعار إصدار البطاقات وأسعار التوصيل': 'Card issuance prices & delivery charges'
+    'أسعار إصدار البطاقات وأسعار التوصيل': 'Card issuance prices & delivery charges',
+    'تنزيل ملف Globx Agent Networks للعملاء داخل الأردن': 'GlobXpay agent networks — customers inside Jordan'
 };
 
 /* خطوات النماذج بالإنجليزية — مفهرسة باسم الملف (وليس بترتيبه)
