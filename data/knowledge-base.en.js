@@ -32,7 +32,7 @@ const CATEGORIES_EN = {
     portal:          { title: 'Portal', description: 'Portal system guides' },
     media:           { title: 'Images',                 description: 'Ready-to-send images you can copy for customers' },
     forms:           { title: 'Forms & Files',          description: 'Forms and files ready to download' },
-    customerInfo:    { title: 'Edit Customer Information (Undertaking / Number Change / IDWise)', description: 'Forms and procedures for updating customer details and documents' }
+    customerInfo:    { title: 'Edit Customer Information (Undertaking / Number Change / IDWise / Dormant)', description: 'Forms and procedures for updating customer details and documents' }
 };
 
 /* English copy of BRACELET_PRICES_TABLE — used by 'fees.braceletPrices' and
@@ -1054,7 +1054,15 @@ In cases where the identification document is physically damaged or contains inf
 • Valid Driving License: May be accepted as an alternative supporting document.
 
 3. ID Renewal Period:
-For cases involving damaged identification documents, the maximum allowed period for providing a renewed ID is 14 days.`
+For cases involving damaged identification documents, the maximum allowed period for providing a renewed ID is 14 days.`,
+    'customerInfo.dormant': 'All staff are requested to follow these procedures when handling any call related to Dormant accounts.'
+};
+
+/* Customer information intros (shown above the steps) — English */
+const CUSTOMER_INFO_INTRO_EN = {
+    'customerInfo.dormant': `Procedures for handling customers whose accounts show a Dormant status
+
+If a customer whose account status shows as Dormant contacts us, the following procedures must be followed:`
 };
 
 /* البحث بالإنجليزية يشمل الملاحظات أيضاً */
@@ -1075,5 +1083,27 @@ const CUSTOMER_INFO_STEPS_EN = {
         'Ask the customer to complete the phone number change form.',
         'Ask the customer to provide copies of both the front and back of their ID.',
         'Email the Compliance Department with the subject: "Phone Number Change Request – [Name] – Mobile Number: [Number]". CC Operation/Customer Support.'
+    ],
+    'customerInfo.dormant': [
+        'Do not disclose any account information: You may not provide the customer with the account balance, any details of previous movements and transactions, or any other information about the account.',
+        'Inform the customer: Only inform the customer that their account is frozen, without sharing any further details.',
+        'Send an account activation request (eKYC Activation): Email the Compliance and Operations teams with a subject that includes the Client ID, and add our team in CC, to request activation of the account.',
+        `If the customer's document is expired or damaged: Direct the customer to one of the following two options:
+• Renew the document, then log in to the app with the new document after the eKYC Activation is completed.
+• Visit the company's office in person to sign the account unfreeze form.`,
+        'ID Wise Turn Off request: Sending any ID Wise Turn Off request for Dormant customers is strictly prohibited under any circumstances.'
     ]
 };
+
+/* مقالات قسم تعديل معلومات العميل التي ليس لها نص إنجليزي مكتوب في ARTICLES_EN:
+   العنوان هنا، والنص (للبحث والملخص) يُبنى من الخطوات والمقدمة والملاحظات */
+const CUSTOMER_INFO_TITLES_EN = {
+    'customerInfo.dormant': 'Handling Dormant Accounts'
+};
+Object.entries(CUSTOMER_INFO_TITLES_EN).forEach(([id, title]) => {
+    const steps = (CUSTOMER_INFO_STEPS_EN[id] || []).map((x, i) => `${i + 1}. ${x}`);
+    ARTICLES_EN[id] = {
+        title,
+        content: [...steps, CUSTOMER_INFO_INTRO_EN[id], CUSTOMER_INFO_NOTES_EN[id]].filter(Boolean).join('\n\n')
+    };
+});

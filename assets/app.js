@@ -120,6 +120,14 @@ function aSteps(a) {
     return a.steps || [];
 }
 
+/* مقدمة تُعرض فوق خطوات المقال */
+function aIntro(a) {
+    if (lang === 'en' && typeof CUSTOMER_INFO_INTRO_EN !== 'undefined' && CUSTOMER_INFO_INTRO_EN[a.id]) {
+        return CUSTOMER_INFO_INTRO_EN[a.id];
+    }
+    return a.intro || '';
+}
+
 /* ملاحظات تُعرض تحت خطوات المقال */
 function aNotes(a) {
     if (lang === 'en' && typeof CUSTOMER_INFO_NOTES_EN !== 'undefined' && CUSTOMER_INFO_NOTES_EN[a.id]) {
@@ -333,6 +341,25 @@ function copyBar(onclick, label) {
 
 /* إظهار زر "نسخ الخطوات" — يُخفى في مواضيع قسم حل المشاكل */
 let SHOW_STEP_COPY = true;
+
+/* خطوة واحدة: السطر الأول نصها، والأسطر التالية التي تبدأ بـ "•" نقاط فرعية تحتها */
+function stepHtml(s) {
+    const [main, ...rest] = String(s).split('\n');
+    const subs = rest.map(x => x.trim().replace(/^[•·*]\s*/, '')).filter(Boolean);
+    if (!subs.length) return `<span dir="auto">${esc(s)}</span>`;
+    return `<div dir="auto">${esc(main)}<ul class="sub-steps">${subs.map(x =>
+        `<li><span class="b"></span><span dir="auto">${esc(x)}</span></li>`).join('')}</ul></div>`;
+}
+
+/* كتلة نص منسّق بلا أزرار نسخ (مقدمة أو ملاحظات حول الخطوات) */
+function plainBlock(cls, text) {
+    if (!text) return '';
+    const prevCopy = SHOW_STEP_COPY;
+    SHOW_STEP_COPY = false;
+    const html = `<div class="${cls}">${formatContent(text)}</div>`;
+    SHOW_STEP_COPY = prevCopy;
+    return html;
+}
 
 /* غلاف قائمة خطوات مع زر نسخ */
 function stepsGroup(innerHtml, plainSteps) {
@@ -679,20 +706,14 @@ function viewArticle(id) {
         ? (ltr ? '<div class="ltr-steps" dir="ltr" lang="en">' : '') +
           `<h3>${ltr ? 'Steps' : esc(t.steps)}</h3>` + stepsGroup(
             '<ol>' + artSteps.map((s, i) =>
-                `<li><span class="n">${i + 1}</span><span dir="auto">${esc(s)}</span></li>`).join('') + '</ol>',
-            artSteps.map((s, i) => `${i + 1}. ${s}`)
+                `<li><span class="n">${i + 1}</span>${stepHtml(s)}</li>`).join('') + '</ol>',
+            artSteps.map((s, i) => `${i + 1}. ${s.replace(/\n/g, '\n   ')}`)
           ) + (ltr ? '</div>' : '')
         : '';
 
-    /* الملاحظات تحت الخطوات — بدون أزرار نسخ داخلها */
-    const notes = aNotes(a);
-    let notesBlock = '';
-    if (notes) {
-        const prevCopy = SHOW_STEP_COPY;
-        SHOW_STEP_COPY = false;
-        notesBlock = `<div class="article-notes">${formatContent(notes)}</div>`;
-        SHOW_STEP_COPY = prevCopy;
-    }
+    /* المقدمة فوق الخطوات والملاحظات تحتها — بدون أزرار نسخ داخلها */
+    const introBlock = plainBlock('article-intro', aIntro(a));
+    const notesBlock = plainBlock('article-notes', aNotes(a));
 
     $('view').innerHTML = `
         <div class="wrap">
@@ -713,6 +734,7 @@ function viewArticle(id) {
             </div>
 
             <article class="prose">
+                ${introBlock}
                 ${stepsBlock}
                 ${notesBlock}
                 ${(!artSteps.length && aContent(a)) ? formatContent(aContent(a)) : ''}
