@@ -381,6 +381,24 @@ function tableGroup(innerHtml, head, body) {
 }
 
 /* يحافظ على النص حرفياً ويحسّن عرضه فقط: خطوات مرقّمة، نقاط، عناوين، تنبيهات */
+/* الروابط داخل المحتوى: تُستخرج قبل التظليل حتى يبقى العنوان (href) مطابقاً للأصل حرفياً */
+const URL_RE = /https?:\/\/[^\s<>"'`)\]]*[^\s<>"'`)\].,:;!?؟،]/g;
+
+function inline(txt, query) {
+    const src = String(txt);
+    let out = '', last = 0, m;
+    URL_RE.lastIndex = 0;
+    while ((m = URL_RE.exec(src)) !== null) {
+        const pre = src.slice(last, m.index);
+        out += query ? highlight(pre, query) : esc(pre);
+        out += `<a class="ext-link" href="${esc(m[0])}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(m[0])}</a>`;
+        last = m.index + m[0].length;
+    }
+    const rest = src.slice(last);
+    out += query ? highlight(rest, query) : esc(rest);
+    return out;
+}
+
 function formatContent(text, query) {
     const lines = String(text).split('\n');
     let html = '', buffer = [], mode = null;
@@ -389,7 +407,7 @@ function formatContent(text, query) {
         if (!buffer.length) return;
         if (mode === 'ol') {
             const list = '<ol>' + buffer.map(x =>
-                `<li><span class="n">${x.n}</span><span dir="auto">${query ? highlight(x.txt, query) : esc(x.txt)}</span></li>`
+                `<li><span class="n">${x.n}</span><span dir="auto">${inline(x.txt, query)}</span></li>`
             ).join('') + '</ol>';
             html += stepsGroup(list, buffer.map(x => `${x.n}. ${x.txt}`));
         } else if (mode === 'table') {
@@ -397,15 +415,15 @@ function formatContent(text, query) {
             const head = cells(buffer[0]);
             const body = buffer.slice(1).map(cells);
             html += tableGroup(`<div class="table-wrap"><table>` +
-                `<thead><tr>${head.map(c => `<th dir="auto">${query ? highlight(c, query) : esc(c)}</th>`).join('')}</tr></thead>` +
-                `<tbody>${body.map(r => `<tr>${r.map(c => `<td dir="auto">${query ? highlight(c, query) : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>` +
+                `<thead><tr>${head.map(c => `<th dir="auto">${inline(c, query)}</th>`).join('')}</tr></thead>` +
+                `<tbody>${body.map(r => `<tr>${r.map(c => `<td dir="auto">${inline(c, query)}</td>`).join('')}</tr>`).join('')}</tbody>` +
                 `</table></div>`, head, body);
         } else if (mode === 'ul') {
             html += '<ul>' + buffer.map(x =>
-                `<li><span class="b"></span><span dir="auto">${query ? highlight(x, query) : esc(x)}</span></li>`
+                `<li><span class="b"></span><span dir="auto">${inline(x, query)}</span></li>`
             ).join('') + '</ul>';
         } else {
-            html += `<p>${buffer.map(x => query ? highlight(x, query) : esc(x)).join('<br>')}</p>`;
+            html += `<p>${buffer.map(x => inline(x, query)).join('<br>')}</p>`;
         }
         buffer = []; mode = null;
     };
@@ -445,10 +463,10 @@ function formatContent(text, query) {
             buffer.push(line);
         } else if (isWarn) {
             flush();
-            html += `<div class="callout"><span>${query ? highlight(line, query) : esc(line)}</span></div>`;
+            html += `<div class="callout"><span>${inline(line, query)}</span></div>`;
         } else if (isHead) {
             flush();
-            html += `<h3>${query ? highlight(line, query) : esc(line)}</h3>`;
+            html += `<h3>${inline(line, query)}</h3>`;
         } else if (mNum) {
             if (mode !== 'ol') flush();
             mode = 'ol';
@@ -465,6 +483,46 @@ function formatContent(text, query) {
     });
     flush();
     return html;
+}
+
+/* عنوان الفيديو بالإنجليزية مع الرجوع للعربية — المفتاح اسم الملف */
+function vTitle(v) {
+    if (lang === 'en' && typeof VIDEO_TITLES_EN !== 'undefined' && VIDEO_TITLES_EN[v.file]) {
+        return VIDEO_TITLES_EN[v.file];
+    }
+    return v.title;
+}
+
+function fmtDur(secs) {
+    const m = Math.floor(secs / 60), r = secs % 60;
+    return m + ':' + String(r).padStart(2, '0');
+}
+
+/* فيديوهات الشرح: تشغيل داخل الصفحة + زر تنزيل مباشر.
+   preload="none" حتى لا يُحمَّل الفيديو إلا عند الضغط — تظهر صورة الغلاف فقط. */
+function clips(videos) {
+    if (!videos || !videos.length) return '';
+    const items = videos.map(v => {
+        const src    = 'videos/' + v.file;
+        const poster = src.replace(/\.mp4$/, '.jpg');
+        return `<figure class="clip">
+            <video class="clip-player" controls preload="none" playsinline
+                   poster="${esc(poster)}" aria-label="${esc(vTitle(v))}">
+                <source src="${esc(src)}" type="video/mp4">
+            </video>
+            <figcaption class="clip-meta">
+                <span class="clip-title" dir="auto">${esc(vTitle(v))}</span>
+                <span class="clip-sub" dir="ltr">${fmtDur(v.secs)} · ${esc(v.mb)} MB</span>
+                <a class="btn clip-dl" href="${esc(src)}" download="${esc(v.file)}">
+                    ${ICON.down} ${esc(t.downloadVideo)}
+                </a>
+            </figcaption>
+        </figure>`;
+    }).join('');
+    return `<section class="clips-block">
+        <h3 class="clips-head">${esc(t.videoGuide)}</h3>
+        <div class="clips">${items}</div>
+    </section>`;
 }
 
 function shots(images, copyable) {
@@ -739,6 +797,7 @@ function viewArticle(id) {
                 ${notesBlock}
                 ${(!artSteps.length && aContent(a)) ? formatContent(aContent(a)) : ''}
                 ${shots(a.images, a.copyableImages)}
+                ${clips(a.videos)}
             </article>
 
             ${related.length ? `

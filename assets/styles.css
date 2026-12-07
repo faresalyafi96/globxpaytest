@@ -401,6 +401,53 @@ main { flex: 1; padding: 28px 20px 56px; }
 
 .prose { font-size: 15.2px; line-height: 1.95; color: var(--prose); }
 .prose p { margin-bottom: 13px; }
+/* ---------- فيديوهات الشرح ---------- */
+.clips-block { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+.clips-head {
+    font-size: 14px; font-weight: 700; color: var(--text);
+    margin: 0 0 14px; text-align: start;
+}
+.clips { display: flex; flex-direction: column; gap: 14px; }
+
+.clip {
+    display: flex; align-items: center; gap: 16px; margin: 0;
+    padding: 14px; border: 1px solid var(--line); border-radius: 14px;
+    background: var(--card);
+}
+/* الفيديو عمودي (9:16) — يُقيَّد عرضه حتى لا يبتلع الصفحة على الشاشات الكبيرة */
+.clip-player {
+    flex: 0 0 auto; width: 168px; aspect-ratio: 9 / 16;
+    border-radius: 10px; background: #000;
+    object-fit: cover; display: block;
+}
+.clip-meta {
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: 8px; min-width: 0; flex: 1 1 auto; text-align: start;
+}
+.clip-title { font-size: 15px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.clip-sub   { font-size: 12.5px; color: var(--muted); letter-spacing: .2px; }
+.clip-dl    { margin-top: 4px; }
+
+@media (max-width: 560px) {
+    .clip { flex-direction: column; align-items: stretch; gap: 12px; }
+    .clip-player { width: 100%; max-width: 190px; align-self: center; }
+    .clip-meta { align-items: center; text-align: center; }
+    .clip-dl { width: 100%; justify-content: center; }
+}
+
+/* روابط داخل المحتوى: قابلة للنقر وتلتف على الشاشات الصغيرة */
+.ext-link {
+    color: var(--brand);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--brand) 35%, transparent);
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    transition: border-color .15s, color .15s;
+}
+.ext-link:hover { border-bottom-color: var(--brand); }
+.ext-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 3px; }
+.prose li span:not(.n):not(.b) { min-width: 0; overflow-wrap: anywhere; }
+
 .prose h3 {
     font-size: 15.5px; font-weight: 700; color: var(--ink-1);
     margin: 24px 0 10px;
