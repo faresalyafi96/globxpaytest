@@ -46,7 +46,7 @@ const BRACELET_PRICES_TABLE_EN = `| School | Selling price per student | Discoun
 | Mindlab | 10 JOD | None |
 | مدارس مدى الدولية | 10 JOD | Sibling discount: first student 10 JOD per card, second student and above 8 JOD per card |
 | مدارس السعادة | 10 JOD | None |
-| مدارس الجامعة | 10 JOD | 50% discount, bringing the price to 5 JOD |
+| مدارس الجامعة | 10 JOD | No discount |
 | مدرسة الحكمة | 8 JOD when buying a single bracelet only | A discount applies when buying more than one bracelet, bringing the bracelet price to 7 JOD after the sibling discount |`;
 
 const ARTICLES_EN = {
