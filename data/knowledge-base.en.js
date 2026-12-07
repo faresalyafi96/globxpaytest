@@ -14,6 +14,7 @@
 
 const CATEGORIES_EN = {
     company:         { title: 'About GlobXpay',        description: 'Company information, services and licensing' },
+    appDownload:     { title: 'App Download Links',      description: 'Download links for all three app stores' },
     accounts:        { title: 'Account Types',          description: 'Available account types and their benefits' },
     accountCreation: { title: 'Opening Accounts',       description: 'Steps to open main and supplementary accounts' },
     cashIn:          { title: 'Cash In',                description: 'All available top-up methods' },
@@ -109,8 +110,8 @@ Coming soon — invest in the Amman Stock Exchange directly through the GLOBXPAY
 Stay tuned for more details!`
 },
 
-'company.appDownload': {
-    title: 'Download the App',
+'appDownload.links': {
+    title: 'App Download Links',
     content: `📲 Download the app now and start your financial journey:
 
 • Huawei AppGallery: https://appgallery.huawei.com/app/C112574885
@@ -1107,3 +1108,12 @@ Object.entries(CUSTOMER_INFO_TITLES_EN).forEach(([id, title]) => {
         content: [...steps, CUSTOMER_INFO_INTRO_EN[id], CUSTOMER_INFO_NOTES_EN[id]].filter(Boolean).join('\n\n')
     };
 });
+
+/* عناوين الفيديوهات بالإنجليزية — مفتاحها اسم الملف حتى لا تتبدّل عند إعادة الترتيب */
+const VIDEO_TITLES_EN = {
+    'GlobXpay_CashIn_CliQ.mp4':            'How to deposit via CliQ',
+    'GlobXpay_CashIn_IBAN.mp4':            'How to deposit via IBAN transfer',
+    'GlobXpay_CashIn_Visa_Mastercard.mp4': 'How to deposit via Visa/MasterCard',
+    'GlobXpay_CashIn_eFAWATEERcom.mp4':    'How to deposit via eFAWATEERcom',
+    'GlobXpay_CashIn_SaudiExchange.mp4':   'How to deposit via Al Saudi Exchange'
+};

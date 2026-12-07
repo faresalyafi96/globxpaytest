@@ -63,9 +63,15 @@ const knowledgeBase = {
 قريبًا — استثمر في بورصة عمان مباشرة من خلال تطبيق GLOBXPAY، بالتعاون مع شركة وساطة مالية مرخصة.
 
 ترقبوا المزيد من التفاصيل!`
-            },
-            appDownload: {
-                title: "تحميل التطبيق",
+            }
+        }
+    },
+    appDownload: {
+        title: "رابط تحميل التطبيق",
+        icon: `<svg class="w-7 h-7 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7.5v6m0 0l-2.2-2.2M12 13.5l2.2-2.2M10.5 18.5h3"/></svg>`,
+        content: {
+            links: {
+                title: "رابط تحميل التطبيق",
                 content: `📲 حمّل التطبيق الآن وابدأ رحلتك المالية:
 
 • Huawei AppGallery: https://appgallery.huawei.com/app/C112574885
@@ -1062,6 +1068,15 @@ ${BRACELET_PRICES_TABLE}
    ============================================================================ */
 
 /* صور مرتبطة بمواضيع محددة */
+/* فيديوهات شرح مرتبطة بمواضيع محددة — الملف داخل مجلد videos ومعه صورة غلاف بنفس الاسم */
+const ARTICLE_VIDEOS = {
+    'cashIn.cliq':            [{ file: 'GlobXpay_CashIn_CliQ.mp4', secs: 53, mb: '2.6',             title: 'شرح الإيداع عبر CliQ' }],
+    'cashIn.ibanTransfer':    [{ file: 'GlobXpay_CashIn_IBAN.mp4', secs: 51, mb: '2.4',             title: 'شرح الإيداع عبر تحويل IBAN' }],
+    'cashIn.visaCard':        [{ file: 'GlobXpay_CashIn_Visa_Mastercard.mp4', secs: 41, mb: '1.9',  title: 'شرح الإيداع عبر بطاقة Visa/MasterCard' }],
+    'cashIn.efawateercom':    [{ file: 'GlobXpay_CashIn_eFAWATEERcom.mp4', secs: 53, mb: '2.4',     title: 'شرح الإيداع عبر eFAWATEERcom' }],
+    'cashIn.alSaudiExchange': [{ file: 'GlobXpay_CashIn_SaudiExchange.mp4', secs: 45, mb: '2.0',    title: 'شرح الإيداع عبر السعودي للصرافة' }]
+};
+
 const ARTICLE_IMAGES = {
     'accountCreation.mainAccount':  ['step1.jpeg', 'step2.jpeg'],
     'cashOut.alSaudiExchange':      ['SaudEX.png'],
@@ -1071,6 +1086,7 @@ const ARTICLE_IMAGES = {
 /* أوصاف مختصرة للتصنيفات (وصف تنظيمي للواجهة، لا يمس المحتوى) */
 const CATEGORY_DESC = {
     company:         'معلومات عن الشركة وخدماتها وتراخيصها',
+    appDownload:     'روابط تحميل التطبيق على المتاجر الثلاثة',
     accounts:        'أنواع الحسابات المتاحة ومزاياها',
     accountCreation: 'خطوات فتح الحسابات الرئيسية والتابعة',
     cashIn:          'جميع طرق شحن الرصيد المتاحة',
@@ -1126,7 +1142,8 @@ Object.entries(knowledgeBase).forEach(([catId, cat]) => {
             summary: makeSummary(item.content),
             content: item.content,
             tags: makeTags(item.title, cat.title),
-            images: ARTICLE_IMAGES[catId + '.' + itemId] || []
+            images: ARTICLE_IMAGES[catId + '.' + itemId] || [],
+            videos: ARTICLE_VIDEOS[catId + '.' + itemId] || []
         });
     });
 });
@@ -1314,7 +1331,7 @@ const ARTICLE_BY_ID  = Object.fromEntries(ARTICLES.map(a => [a.id, a]));
    أي قسم جديد لا يُذكر هنا يظهر تلقائياً في المجموعة الأخيرة.
    ============================================================================ */
 const CATEGORY_GROUPS = [
-    { id: 'accountsGroup', ids: ['accounts', 'accountCreation', 'customerInfo'] },
+    { id: 'accountsGroup', ids: ['appDownload', 'accounts', 'accountCreation', 'customerInfo'] },
     { id: 'moneyGroup',    ids: ['cashIn', 'cashOut', 'transfers', 'saudiExchange'] },
     { id: 'cardsGroup',    ids: ['cards', 'braceletLink'] },
     { id: 'rulesGroup',    ids: ['fees', 'policies'] },
