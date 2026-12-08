@@ -399,31 +399,85 @@ function inline(txt, query) {
     return out;
 }
 
+/* يجمع قوائم الخطوات المتصلة في كتلة واحدة بزر نسخ واحد يشمل كل ما بينها:
+   - قائمة مرقّمة يليها (بعد عناوين أو نقاط أو فقرات) قائمة تُكمل ترقيمها ← كتلة واحدة
+     مثل: الخطوتان 1-2، ثم "بيانات المستفيد" ونقاطها، ثم الخطوات 3-5
+   - إذا انتهت آخر خطوة بنقطتين ":" وتلتها نقاط، فالنقاط تابعة لها وتدخل في الكتلة */
+const STEP_BRIDGE = new Set(['h3', 'ul', 'p', 'callout']);
+
+function groupSteps(blocks) {
+    let html = '';
+    for (let i = 0; i < blocks.length; i++) {
+        const b = blocks[i];
+        if (b.kind !== 'ol') { html += b.html; continue; }
+
+        let end = i, lastOl = b;
+        for (;;) {
+            let j = end + 1;
+            while (j < blocks.length && STEP_BRIDGE.has(blocks[j].kind)) j++;
+            if (j < blocks.length && blocks[j].kind === 'ol' && blocks[j].first === lastOl.last + 1) {
+                end = j; lastOl = blocks[j];
+            } else break;
+        }
+        if (lastOl.endsColon && blocks[end + 1] && blocks[end + 1].kind === 'ul') end++;
+
+        const group = blocks.slice(i, end + 1);
+        /* النص المنسوخ: سطر فارغ قبل كل عنوان وقبل استئناف الترقيم،
+           والنقاط التي تلي خطوة مباشرة (تابعة لها) تُزاح للداخل */
+        const plain = group.map((x, k) => {
+            const sub = k > 0 && x.kind === 'ul' && group[k - 1].kind === 'ol';
+            const txt = sub ? x.plain.replace(/^/gm, '   ') : x.plain;
+            if (k === 0) return txt;
+            const gap = x.kind === 'h3' || (x.kind === 'ol' && group[k - 1].kind !== 'ol');
+            return (gap ? '\n' : '') + txt;
+        });
+        html += stepsGroup(group.map(x => x.html).join(''), plain);
+        i = end;
+    }
+    return html;
+}
+
 function formatContent(text, query) {
     const lines = String(text).split('\n');
-    let html = '', buffer = [], mode = null;
+    const blocks = [];   /* { kind, html, plain } — تُجمع ثم تُرتّب في كتل الخطوات */
+    let buffer = [], mode = null;
 
     const flush = () => {
         if (!buffer.length) return;
         if (mode === 'ol') {
-            const list = '<ol>' + buffer.map(x =>
-                `<li><span class="n">${x.n}</span><span dir="auto">${inline(x.txt, query)}</span></li>`
-            ).join('') + '</ol>';
-            html += stepsGroup(list, buffer.map(x => `${x.n}. ${x.txt}`));
+            const lastTxt = buffer[buffer.length - 1].txt;
+            blocks.push({
+                kind: 'ol',
+                html: '<ol>' + buffer.map(x =>
+                    `<li><span class="n">${x.n}</span><span dir="auto">${inline(x.txt, query)}</span></li>`
+                ).join('') + '</ol>',
+                plain: buffer.map(x => `${x.n}. ${x.txt}`).join('\n'),
+                first: Number(buffer[0].n),
+                last: Number(buffer[buffer.length - 1].n),
+                endsColon: /[:：]$/.test(lastTxt)
+            });
         } else if (mode === 'table') {
             const cells = r => r.slice(1, -1).split('|').map(c => c.trim());
             const head = cells(buffer[0]);
             const body = buffer.slice(1).map(cells);
-            html += tableGroup(`<div class="table-wrap"><table>` +
+            blocks.push({ kind: 'table', html: tableGroup(`<div class="table-wrap"><table>` +
                 `<thead><tr>${head.map(c => `<th dir="auto">${inline(c, query)}</th>`).join('')}</tr></thead>` +
                 `<tbody>${body.map(r => `<tr>${r.map(c => `<td dir="auto">${inline(c, query)}</td>`).join('')}</tr>`).join('')}</tbody>` +
-                `</table></div>`, head, body);
+                `</table></div>`, head, body) });
         } else if (mode === 'ul') {
-            html += '<ul>' + buffer.map(x =>
-                `<li><span class="b"></span><span dir="auto">${inline(x, query)}</span></li>`
-            ).join('') + '</ul>';
+            blocks.push({
+                kind: 'ul',
+                html: '<ul>' + buffer.map(x =>
+                    `<li><span class="b"></span><span dir="auto">${inline(x, query)}</span></li>`
+                ).join('') + '</ul>',
+                plain: buffer.map(x => `• ${x}`).join('\n')
+            });
         } else {
-            html += `<p>${buffer.map(x => inline(x, query)).join('<br>')}</p>`;
+            blocks.push({
+                kind: 'p',
+                html: `<p>${buffer.map(x => inline(x, query)).join('<br>')}</p>`,
+                plain: buffer.join('\n')
+            });
         }
         buffer = []; mode = null;
     };
@@ -463,10 +517,10 @@ function formatContent(text, query) {
             buffer.push(line);
         } else if (isWarn) {
             flush();
-            html += `<div class="callout"><span>${inline(line, query)}</span></div>`;
+            blocks.push({ kind: 'callout', html: `<div class="callout"><span>${inline(line, query)}</span></div>`, plain: line });
         } else if (isHead) {
             flush();
-            html += `<h3>${inline(line, query)}</h3>`;
+            blocks.push({ kind: 'h3', html: `<h3>${inline(line, query)}</h3>`, plain: line });
         } else if (mNum) {
             if (mode !== 'ol') flush();
             mode = 'ol';
@@ -482,7 +536,7 @@ function formatContent(text, query) {
         }
     });
     flush();
-    return html;
+    return groupSteps(blocks);
 }
 
 /* عنوان الفيديو بالإنجليزية مع الرجوع للعربية — المفتاح اسم الملف */

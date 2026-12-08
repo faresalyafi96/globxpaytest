@@ -286,7 +286,7 @@ Open your bank app → CliQ → Payments → Pending Requests and approve it man
 
 GlobXpay account details:
 • Beneficiary: Advanced Technology For Financial Services
-• IBAN: 0310176609340701 - JOD
+• IBAN (JOD): JO06UBSI1200000310176609340701
 • Bank: Bank al Etihad
 
 3. Specify the amount to be deposited
@@ -309,8 +309,8 @@ Top-up steps:
 
 Beneficiary details:
 • Beneficiary name: Advanced Technology For Financial Services
-• IBAN in Jordanian Dinar (JOD): JO81UBSI1200000310176609315101
-• IBAN in US Dollar (USD): JO43UBSI1200000310276609315101
+• IBAN in Jordanian Dinar (JOD): JO06UBSI1200000310176609340701
+• IBAN in US Dollar (USD): JO65UBSI1200000310276609340701
 • SWIFT / BIC code: UBSIJOAX
 • Bank name: Bank al Etihad
 • Reason for deposit: Fund Account
