@@ -23,6 +23,7 @@ const CATEGORIES_EN = {
     transfers:       { title: 'Transfers',              description: 'Internal and external transfers' },
     braceletLink:    { title: 'Linking a Bracelet to a Supplementary Account', description: 'Steps to link a bracelet to a supplementary account' },
     saudiExchange:   { title: 'Deleting an Al Saudi Exchange Remittance', description: 'Steps to delete a remittance from the Al Saudi Exchange system' },
+    accountClosure:  { title: 'How to Close an Account', description: 'Steps for a customer to close (delete) their account in the app' },
     fees:            { title: 'Fees & Limits',          description: 'Fees, commissions and transaction limits' },
     policies:        { title: 'Policies & Compliance',  description: 'Policies, compliance and regulatory procedures' },
     troubleshooting: { title: 'Troubleshooting',        description: 'Solutions to common customer issues' },
@@ -371,13 +372,13 @@ From the app:
     title: 'Top-up via Al Saudi Exchange',
     content: `Steps to fund the account through Al Saudi Exchange:
 
-1. Visit any Al Saudi Exchange branch
+1. Go to any Al Saudi Exchange branch and tell the employee you want to send a money transfer to your personal account
 2. Give the employee the required information (ID, beneficiary details, amount)
 3. After payment, you will receive an invoice with a reference number
 4. Open the GlobXpay app
 5. Select the "Receive international remittances" option, then select the first option
 6. Enter the 8-digit reference number
-7. Tap Receive
+7. Tap "Receive"
 
 
 Note: a commission applies depending on the amount`
@@ -451,14 +452,14 @@ Transfer steps:
     content: `💵 Withdrawal through Al Saudi Exchange:
 
 Withdrawal steps:
-1. Open the GlobX app
+1. Open the GlobXpay app
 2. Select "Send and receive money transfers"
-3. Add "New beneficiary"
+3. Add a "New beneficiary"
 4. Select "Send transfers"
 5. Enter the required details (amount, currency, beneficiary, etc.)
 6. Tap "Complete the transaction"
 7. Visit any Al Saudi Exchange branch with your ID and the reference number
-8. Tell them you have a transfer through the Al Saudi Exchange network service and you want to receive it`
+8. Tell the employee you have a transfer through "Express Limit" and you want to receive it`
 },
 
 /* ------------------------------ Prepaid Cards ------------------------------ */
@@ -977,6 +978,16 @@ Just inform the customer to deposit the card price + delivery fees after you loo
 3- Go to "Home - User"
 4- After logging in, go to the "Send and receive money transfers" option
 5- Click "Transfer log", then delete the remittance`
+},
+
+'accountClosure.closeAccount': {
+    title: 'How to Close an Account',
+    content: `⚠️ Before deleting the account: make sure the account balance is 0 and the card balance is 0.
+
+Steps to close the account:
+1. Open the GlobXpay app and log in
+2. Go to "Settings"
+3. At the bottom of the options there is an option called "Delete account"; tap it`
 },
 
 'media.braceletColours': {

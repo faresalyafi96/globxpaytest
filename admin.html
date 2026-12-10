@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة المحتوى | GlobXpay Knowledge Base</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="logo3.jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css?v=27">
+<link rel="stylesheet" href="assets/kb.css?v=27">
+<link rel="stylesheet" href="assets/admin.css?v=27">
+<script>
+(function () {
+    try {
+        var saved = JSON.parse(localStorage.getItem('gxkb:theme') || 'null');
+        var dark = saved ? saved === 'dark'
+            : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    } catch (e) { /* التخزين غير متاح */ }
+})();
+/* صفحة الإدارة تقرأ المحتوى الأصلي دون تطبيق التعديلات المنشورة، لتقارن بها */
+var KB_ADMIN_MODE = true;
+</script>
+</head>
+<body class="adm">
+
+<!--
+    صفحة الإدارة — لا تنشر شيئًا بنفسها.
+    تحفظ التعديلات كمسودة في هذا المتصفح، ثم تُنزَّل كحزمة تحديث
+    (data/content-overrides.js + الملفات المرفوعة) يرفعها المسؤول التقني.
+    الحماية الفعلية للصفحة وللملفات السرية عبر Cloudflare Access — راجع README.md.
+-->
+
+<header class="adm-top">
+    <div class="adm-top-row">
+        <a class="adm-brand" href="index.html" id="admBrand">
+            <img src="logo3.jpeg" alt="GlobXpay">
+            <span><b id="admTitle">إدارة المحتوى</b><small id="admSub">قاعدة المعرفة</small></span>
+        </a>
+        <span class="adm-lock" id="admLock"></span>
+        <span class="adm-spacer"></span>
+        <button class="icon-btn adm-icon" id="admTheme" aria-label="Theme">
+            <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" stroke-linejoin="round"/></svg>
+            <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"/></svg>
+        </button>
+        <button class="adm-lang" id="admLang">English</button>
+        <a class="adm-back" id="admBack" href="index.html"></a>
+    </div>
+    <nav class="adm-tabs" id="admTabs" role="tablist"></nav>
+</header>
+
+<div class="adm-strip" id="admStrip" role="status" aria-live="polite"></div>
+
+<main class="adm-main" id="admMain"></main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- المحتوى الأصلي (نفس ترتيب index.html) -->
+<script src="config.js?v=27"></script>
+<script src="data/i18n.js?v=27"></script>
+<script src="data/knowledge-base.js?v=27"></script>
+<script src="data/knowledge-base.en.js?v=27"></script>
+<script src="data/partners.js?v=27"></script>
+<script src="data/sections.js?v=27"></script>
+<script src="data/updates.js?v=27"></script>
+<script src="data/content-overrides.js?v=27"></script>
+<script src="assets/kb-extend.js?v=27"></script>
+<!-- منطق الإدارة -->
+<script src="assets/admin.js?v=27"></script>
+</body>
+</html>

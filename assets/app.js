@@ -8,7 +8,7 @@ const $  = id => document.getElementById(id);
 const el = sel => document.querySelector(sel);
 
 /* ============================== الحالة واللغة ============================== */
-const LS = { lang: 'gxkb:lang', recent: 'gxkb:recent', views: 'gxkb:views', collapsed: 'gxkb:collapsed', theme: 'gxkb:theme' };
+const LS = { lang: 'gxkb:lang', recent: 'gxkb:recent', views: 'gxkb:views', collapsed: 'gxkb:collapsed', theme: 'gxkb:theme', navOpen: 'gxkb:navOpen' };
 
 function store(key, fallback) {
     try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
@@ -70,6 +70,8 @@ function norm(s) {
         .replace(/ى/g, 'ي')
         .replace(/ة/g, 'ه')
         .replace(/[ؤئ]/g, 'ء')
+        .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))   /* ٠-٩ → 0-9 */
+        .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
         .replace(/\s+/g, ' ')
         .trim();
 }
@@ -89,7 +91,13 @@ const ICON = {
     globe:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18a15 15 0 010-18z"/></svg>',
     menu:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>',
     x:       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>',
-    panel:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>'
+    panel:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>',
+    doc:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z" stroke-linejoin="round"/><path d="M14 3v5h5M9 13h6M9 17h4" stroke-linecap="round"/></svg>',
+    eye:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/></svg>',
+    ext:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    lock:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3" stroke-linecap="round"/></svg>',
+    alert:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2L12 3z" stroke-linejoin="round"/><path d="M12 10v5M12 18h.01" stroke-linecap="round"/></svg>',
+    steps:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" stroke-linecap="round"/></svg>'
 };
 
 
@@ -109,6 +117,7 @@ function aContent(a) {
 }
 
 function aSteps(a) {
+    if (a.overridden) return a.steps || [];      /* نص عُدّل من لوحة الإدارة */
     if (lang === 'en' && a.category === 'customerInfo' &&
         typeof CUSTOMER_INFO_STEPS_EN !== 'undefined' &&
         CUSTOMER_INFO_STEPS_EN[a.id]) {
@@ -122,6 +131,7 @@ function aSteps(a) {
 
 /* مقدمة تُعرض فوق خطوات المقال */
 function aIntro(a) {
+    if (a.overridden) return '';
     if (lang === 'en' && typeof CUSTOMER_INFO_INTRO_EN !== 'undefined' && CUSTOMER_INFO_INTRO_EN[a.id]) {
         return CUSTOMER_INFO_INTRO_EN[a.id];
     }
@@ -130,6 +140,7 @@ function aIntro(a) {
 
 /* ملاحظات تُعرض تحت خطوات المقال */
 function aNotes(a) {
+    if (a.overridden) return '';
     if (lang === 'en' && typeof CUSTOMER_INFO_NOTES_EN !== 'undefined' && CUSTOMER_INFO_NOTES_EN[a.id]) {
         return CUSTOMER_INFO_NOTES_EN[a.id];
     }
@@ -137,6 +148,7 @@ function aNotes(a) {
 }
 
 function aSummary(a) {
+    if (lang === 'en' && a.summaryEn) return a.summaryEn;
     const c = aContent(a);
     if (c === a.content) return a.summary;
     const clean = String(c).split('\n')
@@ -158,24 +170,31 @@ function cDesc(c) {
 
 /* ============================== واجهة الهيكل ============================== */
 function renderShell() {
-    /* السايدبار — الأقسام مجمّعة لتقصير القائمة */
-    const link = (c) => {
-        const n = ARTICLES.filter(a => a.category === c.id).length;
-        return `<a class="nav-link" href="#/category/${c.id}" data-nav="category/${c.id}">
-                    ${c.icon}<span>${esc(cTitle(c))}</span><span class="nav-count">${n}</span>
-                </a>`;
-    };
+    /* القائمة الجانبية: الرئيسية، المستندات، الأسئلة الشائعة، ثم الأقسام الرئيسية قابلة للطي */
+    const count = id => ARTICLES.filter(a => a.category === id).length;
+    const openSet = new Set(store(LS.navOpen, []));
+    const catLink = c => `<a class="nav-link nav-sub" href="#/category/${c.id}" data-nav="category/${c.id}">
+            <span>${esc(cTitle(c))}</span><span class="nav-count">${count(c.id)}</span></a>`;
 
-    const groups = CATEGORY_GROUPS.map(g => {
-        const items = g.ids.map(id => CATEGORY_BY_ID[id]).filter(Boolean);
-        if (!items.length) return '';
-        return `<p class="nav-group-label">${esc(t[g.id] || '')}</p>${items.map(link).join('')}`;
+    const groups = SECTION_LIST.map(s => {
+        const open = openSet.has(s.id);
+        return `<div class="nav-sec${open ? ' open' : ''}" data-sec="${s.id}">
+            <button type="button" class="nav-link nav-sec-btn" aria-expanded="${open}" aria-controls="navsec-${s.id}"
+                    data-secbtn="${s.id}" title="${esc(tx(s.title))}" onclick="toggleNavSec('${s.id}')">
+                ${s.icon}<span>${esc(tx(s.title))}</span>${ICON.chev}
+            </button>
+            <div class="nav-sec-body" id="navsec-${s.id}">
+                ${s.cats.length > 1 ? `<a class="nav-link nav-sub nav-sub-all" href="#/section/${s.id}" data-nav="section/${s.id}"><span>${esc(t.sectionAll)}</span></a>` : ''}
+                ${s.cats.map(id => catLink(CATEGORY_BY_ID[id])).join('')}
+            </div>
+        </div>`;
     }).join('');
 
     $('sidebarNav').innerHTML = `
         <a class="nav-link" href="#/" data-nav="home">${ICON.home}<span>${esc(t.navHome)}</span></a>
-        <a class="nav-link" href="#/category/troubleshooting" data-nav="category/troubleshooting">${ICON.faq}<span>${esc(cTitle(CATEGORY_BY_ID.troubleshooting))}</span><span class="nav-count">${ARTICLES.filter(a => a.category === 'troubleshooting').length}</span></a>
-        <a class="nav-link" href="#/category/contact" data-nav="category/contact">${ICON.contact}<span>${esc(t.navContact)}</span></a>
+        <a class="nav-link" href="#/documents" data-nav="documents">${ICON.doc}<span>${esc(t.navDocs)}</span><span class="nav-count">${DOCUMENTS.length}</span></a>
+        <a class="nav-link" href="#/faq" data-nav="faq">${ICON.faq}<span>${esc(t.navFaq)}</span><span class="nav-count">${FAQS.length}</span></a>
+        <p class="nav-group-label">${esc(t.navSections)}</p>
         ${groups}
     `;
 
@@ -184,8 +203,10 @@ function renderShell() {
     $('langLabel').textContent = t.langLabel;
     $('langBtn').setAttribute('aria-label', t.langLabel);
     $('menuBtn').setAttribute('aria-label', t.openMenu);
-    $('collapseLabel').textContent = t.collapse;
+    $('collapseLabel').textContent = document.body.classList.contains('collapsed') ? t.expand : t.collapse;
     $('skipLink').textContent = t.skipToContent;
+    const ms = $('mobileSearchBtn');
+    if (ms) { ms.setAttribute('aria-label', t.searchShort); ms.title = t.searchShort; }
 
     const q = $('q');
     q.placeholder = t.searchPlaceholder;
@@ -196,6 +217,39 @@ function renderShell() {
 
     $('footCo').textContent = t.footerCo;
     $('footLicense').textContent = t.footerLicense;
+    renderPreviewBanner();
+}
+
+/* فتح/طي قسم في القائمة الجانبية — في الوضع المطوي يفتح صفحة القسم */
+function toggleNavSec(id) {
+    if (document.body.classList.contains('collapsed') && window.innerWidth > 1023) {
+        location.hash = '#/section/' + id;
+        return;
+    }
+    const box = document.querySelector(`.nav-sec[data-sec="${id}"]`);
+    if (!box) return;
+    const open = box.classList.toggle('open');
+    box.querySelector('.nav-sec-btn').setAttribute('aria-expanded', String(open));
+    const set = new Set(store(LS.navOpen, []));
+    open ? set.add(id) : set.delete(id);
+    save(LS.navOpen, [...set]);
+}
+
+/* شريط وضع المعاينة (تعديلات الإدارة غير المنشورة) */
+function renderPreviewBanner() {
+    let bar = $('previewBar');
+    if (typeof KB_PREVIEW === 'undefined' || !KB_PREVIEW) { if (bar) bar.remove(); return; }
+    if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'previewBar';
+        bar.className = 'preview-bar';
+        document.body.prepend(bar);
+    }
+    bar.innerHTML = `<span>${esc(t.previewBanner)}</span><button type="button" class="btn btn-sm" onclick="exitPreview()">${esc(t.exitPreview)}</button>`;
+}
+function exitPreview() {
+    try { localStorage.removeItem('gxkb:preview'); } catch { /* */ }
+    location.reload();
 }
 
 function markActiveNav(key) {
@@ -203,6 +257,18 @@ function markActiveNav(key) {
         a.classList.toggle('active', a.dataset.nav === key);
         if (a.dataset.nav === key) a.setAttribute('aria-current', 'page');
         else a.removeAttribute('aria-current');
+    });
+    /* القسم الذي يحتوي الصفحة الحالية يُفتح ويُميَّز */
+    let secId = '';
+    if (key.startsWith('section/')) secId = key.slice(8);
+    else if (key.startsWith('category/')) secId = (CAT_SECTION[key.slice(9)] || {}).id || '';
+    const saved = new Set(store(LS.navOpen, []));
+    document.querySelectorAll('.nav-sec').forEach(box => {
+        const here = box.dataset.sec === secId;
+        const open = here || saved.has(box.dataset.sec);   /* المفتوح يدويًا يبقى مفتوحًا */
+        box.classList.toggle('has-active', here);
+        box.classList.toggle('open', open);
+        box.querySelector('.nav-sec-btn').setAttribute('aria-expanded', String(open));
     });
 }
 
@@ -231,58 +297,114 @@ function popularArticles(n) {
 }
 
 /* ============================== محرّك البحث ============================== */
-/* يُعاد بناؤه عند تغيير اللغة ليبحث في النص المعروض فعلياً */
+/* يُعاد بناؤه عند تغيير اللغة. يبحث في النصين العربي والإنجليزي معًا،
+   وفي المستندات (الاسم والوصف والكلمات المفتاحية). */
 let INDEX = [];
+let DOC_INDEX = [];
+
 function buildIndex() {
+    const EN = typeof ARTICLES_EN !== 'undefined' ? ARTICLES_EN : {};
+    const CEN = typeof CATEGORIES_EN !== 'undefined' ? CATEGORIES_EN : {};
     INDEX = ARTICLES.map(a => {
         const cat = CATEGORY_BY_ID[a.category] || {};
+        const en = EN[a.id] || {};
+        const otherTitle = lang === 'en' ? a.title : (en.title || '');
+        const otherContent = lang === 'en' ? a.content : (en.content || '');
         return {
             id: a.id,
             nTitle:   norm(aTitle(a)),
+            nTitle2:  norm(otherTitle),
             nSummary: norm(aSummary(a)),
-            nContent: norm(aContent(a)),
+            nContent: norm([aContent(a), otherContent, a.intro || '', a.notes || ''].join(' ')),
             nTags:    norm((a.tags || []).join(' ')),
-            nCat:     norm(cat.id ? cTitle(cat) : '')
+            nCat:     norm(cat.id ? [cat.title, (CEN[cat.id] || {}).title || ''].join(' ') : '')
+        };
+    });
+    DOC_INDEX = (typeof DOCUMENTS !== 'undefined' ? DOCUMENTS : []).map(d => {
+        return {
+            id: d.id,
+            nTitle:   norm(tx(d.title)),
+            nTitle2:  norm(lang === 'en' ? d.title.ar : d.title.en),
+            nSummary: norm([d.desc.ar, d.desc.en].join(' ')),
+            nContent: '',
+            nTags:    norm([(d.tags || []).join(' '), d.file, d.fileEn || '', (DOC_TYPES[d.type] || {}).en || ''].join(' ')),
+            nCat:     ''      /* التصنيف يُختار من فلتر المكتبة، ولا يُحتسب في مطابقة البحث */
         };
     });
 }
 
-/* ترتيب النتائج حسب مدى التطابق: العنوان ← الوسوم ← النبذة ← المحتوى.
-   لا يُشترط وجود كل الكلمات — يكفي أن تُطابق كلمة واحدة، لكن النتائج التي
-   تُطابق كلمات أكثر تتقدّم. هكذا يعرض بحث "رسوم السحب" مواضيع الرسوم
-   والحدود والإجراءات المتعلقة بالسحب معاً. */
-function search(query) {
+/* مرادفات البحث (data/sections.js) + صيغة الكلمة بدون "ال" */
+let SYN_MAP = null;
+function queryTokens(q) {
+    if (!SYN_MAP) {
+        SYN_MAP = new Map();
+        (typeof SYNONYMS !== 'undefined' ? SYNONYMS : []).forEach(g => {
+            const ng = g.map(norm);
+            ng.forEach(w => SYN_MAP.set(w, ng));
+        });
+    }
+    let words = [...new Set(q.split(' ').filter(Boolean))];
+    if (words.length > 1 && SYN_MAP.has(q)) words = [q];       /* عبارة لها مرادف كامل، مثل "cash in" */
+    const strong = words.filter(w => w.length > 1 || /\d/.test(w));
+    if (strong.length) words = strong;
+    return words.map(w => {
+        const alts = new Set();
+        (SYN_MAP.get(w) || []).forEach(x => x !== w && alts.add(x));
+        if (w.startsWith('ال') && w.length > 4) {
+            const bare = w.slice(2);
+            alts.add(bare);
+            (SYN_MAP.get(bare) || []).forEach(x => alts.add(x));
+        }
+        return { w, alts: [...alts] };
+    });
+}
+
+function scoreToken(row, tk) {
+    let s = 0;
+    if (row.nTitle.startsWith(tk))  s += 55;
+    else if (row.nTitle.includes(tk)) s += 40;
+    else if (row.nTitle2.includes(tk)) s += 30;
+    if (row.nTags.includes(tk))     s += 18;
+    if (row.nCat.includes(tk))      s += 14;
+    if (row.nSummary.includes(tk))  s += 10;
+    if (row.nContent.includes(tk))  s += 5;
+    return s;
+}
+
+/* ترتيب النتائج حسب مدى التطابق: العنوان ← الوسوم ← القسم ← النبذة ← المحتوى.
+   يكفي أن تُطابق كلمة واحدة، والنتائج التي تُطابق كلمات أكثر تتقدّم.
+   الكلمة المرادفة تُحسب بوزن أقل من الكلمة نفسها. */
+function rank(rows, query) {
     const q = norm(query);
     if (!q) return [];
-    const tokens = [...new Set(q.split(' ').filter(Boolean))];
-
+    const tokens = queryTokens(q);
     const out = [];
-    for (const row of INDEX) {
+    for (const row of rows) {
         let score = 0, matched = 0;
-
         for (const tk of tokens) {
-            let s = 0;
-            if (row.nTitle.startsWith(tk))  s += 55;
-            else if (row.nTitle.includes(tk)) s += 40;
-            if (row.nTags.includes(tk))     s += 18;
-            if (row.nCat.includes(tk))      s += 14;
-            if (row.nSummary.includes(tk))  s += 10;
-            if (row.nContent.includes(tk))  s += 5;
+            let s = scoreToken(row, tk.w);
+            if (!s && tk.alts.length) s = Math.round(0.7 * Math.max(...tk.alts.map(x => scoreToken(row, x))));
             if (s > 0) { matched++; score += s; }
         }
-
         if (!matched) continue;
-
-        /* مكافأة قوية عند مطابقة كل الكلمات، وأخرى للعبارة الكاملة */
         if (matched === tokens.length) score += 60;
         if (row.nTitle === q) score += 150;
-        else if (row.nTitle.includes(q)) score += 70;
-        else if (row.nContent.includes(q)) score += 25;
-
-        out.push({ id: row.id, score });
+        else if (row.nTitle.includes(q) || row.nTitle2.includes(q)) score += 70;
+        else if (row.nContent.includes(q) || row.nSummary.includes(q)) score += 25;
+        out.push({ id: row.id, score, all: matched === tokens.length });
     }
+    /* إذا وُجدت نتائج تطابق كل الكلمات، تُستبعد النتائج الضعيفة جدًا */
+    const best = out.some(r => r.all);
+    return out.filter(r => !best || r.all || r.score >= 40).sort((a, b) => b.score - a.score);
+}
 
-    return out.sort((a, b) => b.score - a.score).map(r => ARTICLE_BY_ID[r.id]);
+function search(query) {
+    return rank(INDEX, query).map(r => ARTICLE_BY_ID[r.id]).filter(Boolean);
+}
+
+/* المستندات: تُعرض فقط إذا طابقت كل كلمات البحث (أسماؤها قصيرة فالتطابق الجزئي يربك) */
+function searchDocs(query) {
+    return rank(DOC_INDEX, query).filter(r => r.all).map(r => DOC_BY_ID[r.id]).filter(Boolean);
 }
 
 /* تظليل كلمات البحث داخل نص مُهرَّب مسبقاً */
@@ -647,21 +769,24 @@ function route() {
     const hash = location.hash.replace(/^#\/?/, '');
     const [path, rawQ] = hash.split('?');
     const parts = path.split('/').filter(Boolean);
+    const params = new URLSearchParams(rawQ || '');
     STEP_BLOCKS = [];   /* سجل جديد لكل صفحة */
     TABLE_BLOCKS = [];
     SHOW_STEP_COPY = true;
     closeDrawer();
+    hideTypeahead();
 
     if (parts[0] === 'category' && parts[1]) return viewCategory(parts[1]);
     if (parts[0] === 'article'  && parts[1]) return viewArticle(decodeURIComponent(parts[1]));
-    if (parts[0] === 'faq')                  return viewFaq();
+    if (parts[0] === 'section'  && parts[1]) return viewSection(parts[1]);
+    if (parts[0] === 'documents')            return viewDocuments(params);
+    if (parts[0] === 'doc'      && parts[1]) return viewDoc(decodeURIComponent(parts[1]), params);
+    if (parts[0] === 'faq')                  return viewFaq(params);
     if (parts[0] === 'search') {
-        const q = new URLSearchParams(rawQ || '').get('q') || '';
-        const box1 = $('q'), box2 = $('q2');
-        if (box1) box1.value = q;
-        if (box2) box2.value = q;
+        const q = params.get('q') || '';
+        $('q').value = q;
         toggleClear(q);
-        return viewSearch(q);
+        return viewSearch(q, params.get('type') || '');
     }
     return viewHome();
 }
@@ -671,92 +796,140 @@ window.addEventListener('hashchange', route);
 function goTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
 /* ============================== الصفحة الرئيسية ============================== */
+const BAND_X = `<svg class="band-x" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+    <g fill="none" stroke="currentColor" stroke-width="1.6">
+        <rect x="86" y="-18" width="28" height="236" rx="2" transform="rotate(45 100 100)"/>
+        <rect x="86" y="-18" width="28" height="236" rx="2" transform="rotate(-45 100 100)"/>
+    </g></svg>`;
+
 function viewHome() {
     markActiveNav('home');
     $('topbarTitle').textContent = '';
 
-    const recent = recentArticles(3);
-    const popular = popularArticles(3);
-    const essential = ['accountCreation.mainAccount', 'fees.serviceFees', 'cashIn.cliq']
-        .map(id => ARTICLE_BY_ID[id]).filter(Boolean);
-    const spotlight = popular.length >= 2 ? popular : essential;
-    const spotlightLabel = popular.length >= 2 ? t.popular : t.essential;
+    const recent = recentArticles(4);
+    const popular = popularArticles(6);
+    const essentials = (typeof HOME !== 'undefined' ? HOME.essentials : []).map(id => ARTICLE_BY_ID[id]).filter(Boolean);
+    const usePopular = popular.length >= 4;
+    const frequent = usePopular ? popular : [...new Set([...popular, ...essentials])].slice(0, 6);
+    const pinned = (typeof HOME !== 'undefined' ? HOME.pinnedDocs : []).map(id => DOC_BY_ID[id]).filter(Boolean);
+    const updates = UPDATE_LIST.slice(0, 4);
 
-    /* الأقسام معروضة ضمن مجموعات — أهدأ للعين من شبكة واحدة كبيرة */
-    const groupBlocks = CATEGORY_GROUPS.map(g => {
-        const items = g.ids.map(id => CATEGORY_BY_ID[id]).filter(Boolean);
-        if (!items.length) return '';
-        return `
-            <section class="section">
-                <div class="section-head"><h2>${esc(t[g.id] || '')}</h2></div>
-                <div class="grid grid-3">
-                    ${items.map(c => {
-                        const n = ARTICLES.filter(a => a.category === c.id).length;
-                        return `<a class="card" href="#/category/${c.id}">
-                            <span class="card-ico">${c.icon}</span>
-                            <span class="card-body">
-                                <span class="card-title">${esc(cTitle(c))}</span>
-                                <span class="card-meta">${n} ${esc(t.topics)}</span>
-                            </span>
-                        </a>`;
-                    }).join('')}
-                </div>
-            </section>`;
+    const sectionIndex = SECTION_LIST.map(s => `
+        <div class="sec-row">
+            <span class="sec-ico">${s.icon}</span>
+            <div class="sec-body">
+                <a class="sec-title" href="#/section/${s.id}">${esc(tx(s.title))}</a>
+                <p class="sec-links">${s.cats.map(id => `<a href="#/category/${id}">${esc(cTitle(CATEGORY_BY_ID[id]))}</a>`).join('')}</p>
+            </div>
+        </div>`).join('');
+
+    const updateRows = updates.map(u => {
+        const firstId = (u.items || []).find(id => (ARTICLE_BY_ID[id] && !ARTICLE_BY_ID[id].archived) || DOC_BY_ID[id]);
+        const href = u.link || (!firstId ? '' : ARTICLE_BY_ID[firstId]
+            ? '#/article/' + encodeURIComponent(firstId) : '#/doc/' + encodeURIComponent(firstId));
+        return `<li class="upd">
+            <time datetime="${esc(u.date)}">${esc(fmtDate(u.date))}</time>
+            ${href ? `<a href="${href}">${esc(tx(u.title))}</a>` : `<span>${esc(tx(u.title))}</span>`}
+        </li>`;
     }).join('');
 
     $('view').innerHTML = `
-        <section class="hero">
-            <h1>${esc(t.heroTitle)}</h1>
-            <p>${esc(t.heroSub)}</p>
-            <div class="search">
-                ${ICON.search}
-                <input type="search" id="q2" autocomplete="off"
-                       placeholder="${esc(t.searchPlaceholder)}"
-                       aria-label="${esc(t.searchAria)}">
+        <section class="home-band">
+            ${BAND_X}
+            <div class="band-inner">
+                <h1>${esc(t.heroTitle)}</h1>
+                <p>${esc(t.heroSub)}</p>
+                <div class="search search-hero">
+                    ${ICON.search}
+                    <input type="search" id="q2" autocomplete="off" enterkeyhint="search"
+                           placeholder="${esc(t.searchPlaceholder)}"
+                           aria-label="${esc(t.searchAria)}">
+                </div>
+                ${typeof PARTNERS !== 'undefined' ? `
+                <div class="band-partners">
+                    <span class="band-label">${esc(t.partnersQuick)}</span>
+                    ${PARTNERS.map(p => `<a class="band-chip" href="#/article/partners.${p.id}">${esc(tx(p.short))}</a>`).join('')}
+                </div>` : ''}
             </div>
         </section>
 
-        <div class="wrap-wide">
-            ${recent.length ? `
-            <section class="section">
-                <div class="section-head"><h2>${esc(t.recentlyViewed)}</h2></div>
-                <div class="list">${recent.map(rowArticle).join('')}</div>
-            </section>` : `
-            <section class="section">
-                <div class="section-head"><h2>${esc(spotlightLabel)}</h2></div>
-                <div class="list">${spotlight.map(rowArticle).join('')}</div>
-            </section>`}
+        <div class="wrap-wide home-grid">
+            <div class="home-main">
+                ${recent.length ? `
+                <section class="section">
+                    <div class="section-head"><h2>${esc(t.recentlyViewed)}</h2></div>
+                    <div class="list">${recent.map(rowArticle).join('')}</div>
+                </section>` : ''}
 
-            ${groupBlocks}
+                <section class="section">
+                    <div class="section-head"><h2>${esc(usePopular ? t.popular : t.frequentlyUsed)}</h2></div>
+                    <div class="list">${frequent.map(rowArticle).join('')}</div>
+                </section>
 
-            <section class="section">
-                <div class="section-head">
-                    <div><h2>${esc(t.faqTitle)}</h2></div>
-                    <a href="#/faq">${esc(t.viewAll)}</a>
-                </div>
-                <div class="list">${FAQS.slice(0, 4).map(accFaq).join('')}</div>
-            </section>
+                <section class="section">
+                    <div class="section-head"><h2>${esc(t.browseSections)}</h2></div>
+                    <div class="sec-index">${sectionIndex}</div>
+                </section>
+
+                <section class="section">
+                    <div class="section-head">
+                        <h2>${esc(t.faqTitle)}</h2>
+                        <a href="#/faq">${esc(t.viewAll)}</a>
+                    </div>
+                    <div class="list">${FAQS.filter(f => !f.qa).slice(0, 4).map(accFaq).join('')}</div>
+                </section>
+            </div>
+
+            <aside class="home-side">
+                <section class="section">
+                    <div class="section-head">
+                        <h2>${esc(t.pinnedDocs)}</h2>
+                        <a href="#/documents">${esc(t.allDocs)}</a>
+                    </div>
+                    <div class="list mini-docs">${pinned.map(d => `
+                        <a class="mini-doc" href="#/doc/${encodeURIComponent(d.id)}">
+                            ${docTag(d)}
+                            <span class="mini-doc-title">${esc(docTitle(d))}</span>
+                            ${d.updated ? `<span class="mini-doc-meta">${esc(t.updated)}: ${esc(fmtDate(d.updated))}</span>` : ''}
+                        </a>`).join('')}
+                    </div>
+                </section>
+
+                ${updates.length ? `
+                <section class="section">
+                    <div class="section-head"><h2>${esc(t.recentUpdates)}</h2></div>
+                    <ul class="upd-list">${updateRows}</ul>
+                </section>` : ''}
+            </aside>
         </div>
     `;
 
-    const q2 = $('q2');
-    q2.addEventListener('input', e => onSearchInput(e.target.value));
+    attachTypeahead($('q2'));
     goTop();
 }
 
 function rowArticle(a) {
     const cat = CATEGORY_BY_ID[a.category];
+    const d = a.docId && DOC_BY_ID[a.docId];
     return `<a class="row" href="#/article/${encodeURIComponent(a.id)}">
-        <span class="row-cat">${esc(cat ? cTitle(cat) : '')}</span>
+        <span class="row-cat">${d ? docTag(d) : ''}${esc(cat ? cTitle(cat) : '')}${newBadge(a.updated)}</span>
         <span class="row-title">${esc(aTitle(a))}</span>
         <span class="row-snip">${esc(aSummary(a))}</span>
     </a>`;
+}
+
+/* فتات التنقل حتى القسم الرئيسي */
+function sectionCrumb(catId) {
+    const s = CAT_SECTION[catId];
+    return s ? { label: tx(s.title), href: '#/section/' + s.id } : null;
 }
 
 /* ================================ الأقسام ================================ */
 function viewCategory(catId) {
     const cat = CATEGORY_BY_ID[catId];
     if (!cat) { location.hash = '#/'; return; }
+    /* دليل الشركاء: صفحة اختيار الشركة هي واجهة هذا التصنيف */
+    if (catId === 'partners' && ARTICLE_BY_ID['partners.overview']) { location.replace('#/article/partners.overview'); return; }
 
     markActiveNav('category/' + catId);
     $('topbarTitle').textContent = cTitle(cat);
@@ -778,7 +951,7 @@ function viewCategory(catId) {
 
     $('view').innerHTML = `
         <div class="wrap-wide">
-            ${crumbs([{ label: t.navHome, href: '#/' }, { label: cTitle(cat) }])}
+            ${crumbs([{ label: t.navHome, href: '#/' }, sectionCrumb(catId), { label: cTitle(cat) }].filter(Boolean))}
             <div class="page-head">
                 <h1>${esc(cTitle(cat))}</h1>
                 ${cDesc(cat) ? `<p>${esc(cDesc(cat))}</p>` : ''}
@@ -791,6 +964,38 @@ function viewCategory(catId) {
 }
 
 /* ================================ المقال ================================ */
+/* بطاقة المستند المرفق بالموضوع: عرض + تنزيل (ويحل محل زر التنزيل القديم) */
+function docCard(d) {
+    const meta = [
+        d.updated ? `<span>${esc(t.updated)}: ${esc(fmtDate(d.updated))}</span>` : '',
+        docSizeOf(d) ? `<span dir="ltr">${esc(fmtSize(docSizeOf(d)))}</span>` : ''
+    ].filter(Boolean).join('');
+    return `<div class="doc-card">
+        ${docTag(d)}
+        <div class="doc-main">
+            <span class="doc-title">${esc(docTitle(d))}</span>${visBadge(d.visibility)}
+            ${docDesc(d) ? `<p class="doc-desc">${esc(docDesc(d))}</p>` : ''}
+            ${meta ? `<p class="doc-meta">${meta}</p>` : ''}
+        </div>
+        <div class="doc-actions">
+            <a class="btn btn-sm" href="#/doc/${encodeURIComponent(d.id)}">${ICON.eye}<span>${esc(t.view)}</span></a>
+            <a class="btn btn-ghost btn-sm" href="${fileHref(docFile(d))}" download>${ICON.down}<span>${esc(t.download)}</span></a>
+        </div>
+    </div>`;
+}
+
+/* فتات التنقل: الرئيسية ← القسم ← التصنيف ← الموضوع.
+   في دليل الشركاء: الرئيسية ← شركاء التداول (صفحة اختيار الشركة) ← الموضوع */
+function articleCrumbs(a, cat) {
+    const home = { label: t.navHome, href: '#/' };
+    const sec = sectionCrumb(a.category);
+    if (a.category === 'partners' && ARTICLE_BY_ID['partners.overview']) {
+        if (a.id === 'partners.overview') return [home, sec, { label: aTitle(a) }].filter(Boolean);
+        return [home, { label: sec ? sec.label : (cat ? cTitle(cat) : ''), href: '#/article/partners.overview' }, { label: aTitle(a) }];
+    }
+    return [home, sec, { label: cat ? cTitle(cat) : '', href: '#/category/' + a.category }, { label: aTitle(a) }].filter(Boolean);
+}
+
 function viewArticle(id) {
     const a = ARTICLE_BY_ID[id];
     if (!a) { location.hash = '#/'; return; }
@@ -801,9 +1006,12 @@ function viewArticle(id) {
     recordView(id);
 
     const related = (a.relatedArticles || []).map(r => ARTICLE_BY_ID[r]).filter(Boolean);
+    const custom = a.type && typeof ARTICLE_RENDERERS !== 'undefined' && ARTICLE_RENDERERS[a.type]
+        ? ARTICLE_RENDERERS[a.type](a) : null;
 
-    /* ملف للتنزيل إن كان المقال نموذجاً */
-    const fileBtn = a.file
+    /* المستند المرفق — بطاقة عرض/تنزيل، وإلا زر التنزيل كما كان */
+    const doc = a.docId && DOC_BY_ID[a.docId];
+    const fileBtn = (!doc && a.file)
         ? `<a class="btn" href="${encodeURI(a.file)}" download>${ICON.down} ${esc(t.download)}</a>` : '';
 
     const licenseBtn = a.category === 'company'
@@ -813,7 +1021,7 @@ function viewArticle(id) {
 
     const artSteps = aSteps(a);
     /* خطوات إنجليزية (ltrSteps): كتلة كاملة من اليسار لليمين بعنوان وترقيم إنجليزي */
-    const ltr = !!a.ltrSteps;
+    const ltr = !!a.ltrSteps && !a.overridden;
     const stepsBlock = (artSteps && artSteps.length)
         ? (ltr ? '<div class="ltr-steps" dir="ltr" lang="en">' : '') +
           `<h3>${ltr ? 'Steps' : esc(t.steps)}</h3>` + stepsGroup(
@@ -827,34 +1035,55 @@ function viewArticle(id) {
     const introBlock = plainBlock('article-intro', aIntro(a));
     const notesBlock = plainBlock('article-notes', aNotes(a));
 
+    /* للمستندات بدون خطوات: الوصف يظهر في بطاقة المستند فلا يتكرر في النص */
+    const bodyText = (!artSteps.length && aContent(a) && !(doc && aContent(a).trim() === docDesc(doc).trim())) ? formatContent(aContent(a)) : '';
+
+    const meta = [
+        a.updated ? `<span>${ICON.clock}${esc(t.updated)}: ${esc(fmtDate(a.updated))}</span>` : '',
+        custom && custom.meta ? `<span>${esc(t.status)}: ${esc(custom.meta)}</span>` : '',
+        a.edited ? `<span>${esc(t.editedNote)}</span>` : '',
+        visBadge(a.visibility)
+    ].filter(Boolean).join('');
+
+    const review = a.review ? `<div class="review-note" role="note">
+            ${ICON.alert}
+            <div><strong>${esc(t.reviewTitle)}</strong><p>${esc(tx(a.review))}</p>
+            ${a.review.link && ARTICLE_BY_ID[a.review.link] ? `<a class="text-link" href="#/article/${encodeURIComponent(a.review.link)}">${esc(t.openThatTopic)}: ${esc(aTitle(ARTICLE_BY_ID[a.review.link]))}</a>` : ''}</div>
+        </div>` : '';
+
+    const lead = custom && custom.lead ? custom.lead : `${t.inCategory}: ${cat ? cTitle(cat) : ''}`;
+
     $('view').innerHTML = `
-        <div class="wrap">
-            ${crumbs([
-                { label: t.navHome, href: '#/' },
-                { label: cat ? cTitle(cat) : '', href: '#/category/' + a.category },
-                { label: aTitle(a) }
-            ])}
+        <div class="${custom && custom.wide ? 'wrap-wide' : 'wrap'}${a.type ? ' typed' : ''}">
+            ${crumbs(articleCrumbs(a, cat))}
 
             <div class="page-head">
                 <h1>${esc(aTitle(a))}</h1>
-                <p>${esc(t.inCategory)}: ${esc(cat ? cTitle(cat) : '')}</p>
+                <p>${esc(lead)}</p>
+                ${meta ? `<p class="page-meta">${meta}</p>` : ''}
             </div>
+
+            ${a.archived ? `<div class="review-note">${ICON.alert}<div><p>${esc(t.archivedNote)}</p></div></div>` : ''}
+            ${review}
 
             <div class="article-tools">
                 ${fileBtn}${licenseBtn}
                 <button class="btn btn-ghost" onclick="copyLink()">${ICON.link} ${esc(t.copyLink)}</button>
             </div>
 
+            ${doc ? docCard(doc) : ''}
+
+            ${custom ? `<div class="typed-body">${custom.html}</div>` : `
             <article class="prose">
                 ${introBlock}
                 ${stepsBlock}
                 ${notesBlock}
-                ${(!artSteps.length && aContent(a)) ? formatContent(aContent(a)) : ''}
+                ${bodyText}
                 ${shots(a.images, a.copyableImages)}
                 ${clips(a.videos)}
-            </article>
+            </article>`}
 
-            ${related.length ? `
+            ${related.length && a.type !== 'partner' ? `
             <section class="section related-section">
                 <div class="section-head"><h2>${esc(t.related)}</h2></div>
                 <div class="list">${related.map(rowArticle).join('')}</div>
@@ -865,41 +1094,99 @@ function viewArticle(id) {
 }
 
 /* ============================== الأسئلة الشائعة ============================== */
-function accFaq(f, i) {
+function faqQuestion(f) {
+    if (f.qa) return tx(f.q);
     const art = ARTICLE_BY_ID[f.articleId];
-    const question = art ? aTitle(art) : f.question;
-    const answer = art ? aContent(art) : f.answer;
+    return art ? aTitle(art) : f.question;
+}
+
+function accFaq(f, i) {
+    const pid = 'faq-' + (f.qa ? 'p' : 't') + i;
+    let body;
+    if (f.qa) {
+        const p = PARTNER_BY_ID[f.group.replace('partners.', '')];
+        body = `<p class="qa-ans">${f.say
+                ? `<span class="qa-tag qa-say">${esc(tx(PT.say))}</span><span>${pm(f.say)}</span>`
+                : `<span class="qa-tag qa-do">${esc(tx(PT.do))}</span><span>${pm(f.do)}</span>`}</p>
+            <p class="acc-more"><a class="text-link" href="#/article/${encodeURIComponent(f.articleId)}">${esc(p ? tx(p.name) : t.openArticle)}</a></p>`;
+    } else {
+        const art = ARTICLE_BY_ID[f.articleId];
+        const answer = art ? aContent(art) : f.answer;
+        body = `<div class="prose">${formatContent(answer)}</div>
+            <p class="acc-more"><a class="text-link" href="#/article/${encodeURIComponent(f.articleId)}">${esc(t.openArticle)}</a></p>`;
+    }
+    const tag = f.qa && PARTNER_BY_ID[f.group.replace('partners.', '')]
+        ? `<span class="acc-tag">${esc(tx(PARTNER_BY_ID[f.group.replace('partners.', '')].short))}</span>` : '';
     return `<div class="acc-item">
-        <button class="acc-btn" aria-expanded="false" aria-controls="faq-${i}"
-                onclick="toggleAcc(this,'faq-${i}')">
-            <span>${esc(question)}</span>${ICON.chev}
+        <button class="acc-btn" aria-expanded="false" aria-controls="${pid}"
+                onclick="toggleAcc(this,'${pid}')">
+            <span>${tag}${esc(faqQuestion(f))}</span>${ICON.chev}
         </button>
-        <div class="acc-panel" id="faq-${i}" role="region">
-            <div class="prose">${formatContent(answer)}</div>
-            <p style="margin-top:12px">
-                <a href="#/article/${encodeURIComponent(f.articleId)}"
-                   style="color:var(--brand);font-weight:600;font-size:13.8px">${esc(t.openArticle)}</a>
-            </p>
-        </div>
+        <div class="acc-panel" id="${pid}" role="region">${body}</div>
     </div>`;
 }
 
-function viewFaq() {
+let FAQ_STATE = { g: '', q: '' };
+
+function faqGroups() {
+    const groups = [{ id: 'troubleshooting', label: t.troubleshootingGroup }];
+    if (typeof PARTNERS !== 'undefined') PARTNERS.forEach(p => groups.push({ id: 'partners.' + p.id, label: tx(p.short) }));
+    return groups.filter(g => FAQS.some(f => f.group === g.id));
+}
+
+function viewFaq(params) {
     markActiveNav('faq');
     $('topbarTitle').textContent = t.navFaq;
     SHOW_STEP_COPY = false;   /* الأسئلة الشائعة مبنية من مواضيع حل المشاكل */
+    FAQ_STATE = { g: (params && params.get('g')) || '', q: '' };
+    const groups = faqGroups();
 
     $('view').innerHTML = `
         <div class="wrap">
             ${crumbs([{ label: t.navHome, href: '#/' }, { label: t.navFaq }])}
             <div class="page-head">
                 <h1>${esc(t.faqTitle)}</h1>
-                <p>${esc(t.faqSub)}</p>
+                <p>${esc(t.faqSub2)}</p>
             </div>
-            <div class="list">${FAQS.map(accFaq).join('')}</div>
+            <div class="faq-tools">
+                <div class="search search-inline">
+                    ${ICON.search}
+                    <input type="search" id="faqQ" autocomplete="off" placeholder="${esc(t.faqSearch)}" aria-label="${esc(t.faqSearch)}">
+                </div>
+                <div class="chip-row" role="group" aria-label="${esc(t.faqFilter)}">
+                    <button type="button" class="chip" data-g="" aria-pressed="${!FAQ_STATE.g}">${esc(t.faqAll)}</button>
+                    ${groups.map(g => `<button type="button" class="chip" data-g="${g.id}" aria-pressed="${FAQ_STATE.g === g.id}">${esc(g.label)}</button>`).join('')}
+                </div>
+            </div>
+            <p class="result-count" id="faqCount" aria-live="polite"></p>
+            <div class="list" id="faqList"></div>
         </div>
     `;
+    $('faqQ').addEventListener('input', e => { FAQ_STATE.q = e.target.value; renderFaqList(); });
+    document.querySelectorAll('.faq-tools .chip').forEach(b => b.addEventListener('click', () => {
+        FAQ_STATE.g = b.dataset.g;
+        document.querySelectorAll('.faq-tools .chip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        history.replaceState(null, '', '#/faq' + (FAQ_STATE.g ? '?g=' + encodeURIComponent(FAQ_STATE.g) : ''));
+        renderFaqList();
+    }));
+    renderFaqList();
     goTop();
+}
+
+function renderFaqList() {
+    SHOW_STEP_COPY = false;
+    const tokens = norm(FAQ_STATE.q).split(' ').filter(Boolean);
+    const list = FAQS.filter(f => {
+        if (FAQ_STATE.g && f.group !== FAQ_STATE.g) return false;
+        if (!tokens.length) return true;
+        const art = ARTICLE_BY_ID[f.articleId];
+        const hay = norm(f.qa
+            ? [tx(f.q, 'ar'), tx(f.q, 'en'), tx(f.say || f.do, 'ar'), tx(f.say || f.do, 'en'), f.group].join(' ')
+            : [faqQuestion(f), art ? art.content : '', art ? aContent(art) : ''].join(' '));
+        return tokens.every(tk => hay.includes(tk));
+    });
+    $('faqCount').textContent = list.length + ' / ' + FAQS.length;
+    $('faqList').innerHTML = list.length ? list.map(accFaq).join('') : `<div class="empty"><h3>${esc(t.faqNone)}</h3></div>`;
 }
 
 function toggleAcc(btn, panelId) {
@@ -909,69 +1196,240 @@ function toggleAcc(btn, panelId) {
 }
 
 /* ================================ البحث ================================ */
-function viewSearch(q) {
+/* صفحة النتائج لها حقل بحث خاص بها: الكتابة فيه تحدّث النتائج دون إعادة بناء الصفحة،
+   فلا يفقد الحقل التركيز (ويعمل على الجوال حيث يختفي حقل الشريط العلوي). */
+let SEARCH_STATE = { q: '', type: '' };
+
+function viewSearch(q, type) {
     markActiveNav('');
     $('topbarTitle').textContent = '';
-
-    const results = search(q);
-
-    if (!results.length) {
-        $('view').innerHTML = `
-            <div class="wrap-wide">
-                <div class="empty">
-                    ${ICON.search}
-                    <h3>${esc(t.noResultsTitle)}</h3>
-                    <p>${esc(t.noResultsSub)}</p>
-                </div>
-                <section class="section">
-                    <div class="section-head"><h2>${esc(t.suggested)}</h2></div>
-                    <div class="grid grid-3">
-                        ${CATEGORIES.slice(0, 6).map(c => `
-                            <a class="card" href="#/category/${c.id}">
-                                <span class="card-ico">${c.icon}</span>
-                                <span class="card-body">
-                                    <span class="card-title">${esc(cTitle(c))}</span>
-                                    <span class="card-meta">${esc(cDesc(c) || '')}</span>
-                                </span>
-                            </a>`).join('')}
-                    </div>
-                </section>
-            </div>`;
-        goTop();
-        return;
-    }
+    SEARCH_STATE = { q, type: type || '' };
 
     $('view').innerHTML = `
         <div class="wrap-wide">
-            <div class="section-head" style="margin-bottom:13px">
-                <h2>${results.length} ${esc(t.resultsFor)} "${esc(q.trim())}"</h2>
+            <h1 class="sr-only">${esc(t.searchShort)}</h1>
+            <div class="search search-page" role="search">
+                ${ICON.search}
+                <input type="search" id="q3" autocomplete="off" enterkeyhint="search" value="${esc(q)}"
+                       placeholder="${esc(t.searchPlaceholder)}" aria-label="${esc(t.searchAria)}">
             </div>
-            <div class="list">
-                ${results.map(a => {
-                    const cat = CATEGORY_BY_ID[a.category];
-                    return `<a class="row" href="#/article/${encodeURIComponent(a.id)}">
-                        <span class="row-cat">${esc(cat ? cTitle(cat) : '')}</span>
-                        <span class="row-title">${highlight(aTitle(a), q)}</span>
-                        <span class="row-snip">${highlight(aSummary(a), q)}</span>
-                    </a>`;
-                }).join('')}
-            </div>
+            <div class="seg search-seg" role="group" id="searchSeg"></div>
+            <div id="searchResults" aria-live="polite"></div>
+            <section class="section in-files" id="inFiles" hidden></section>
         </div>`;
+
+    const box = $('q3');
+    box.addEventListener('input', e => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+            SEARCH_STATE.q = e.target.value;
+            $('q').value = SEARCH_STATE.q;
+            toggleClear(SEARCH_STATE.q);
+            syncSearchHash();
+            renderSearchResults();
+        }, 130);
+    });
+    if (!q || window.innerWidth <= 767) { box.focus(); }
+    renderSearchResults();
     goTop();
 }
 
-let searchTimer;
-function onSearchInput(v) {
-    toggleClear(v);
-    const other = document.activeElement === $('q') ? $('q2') : $('q');
-    if (other) other.value = v;
+function syncSearchHash() {
+    const ps = new URLSearchParams();
+    if (SEARCH_STATE.q.trim()) ps.set('q', SEARCH_STATE.q.trim());
+    if (SEARCH_STATE.type) ps.set('type', SEARCH_STATE.type);
+    history.replaceState(null, '', '#/search' + (ps.toString() ? '?' + ps : ''));
+}
 
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => {
-        const q = v.trim();
-        if (!q) { if (location.hash.startsWith('#/search')) location.hash = '#/'; return; }
-        location.hash = '#/search?q=' + encodeURIComponent(q);
-    }, 130);
+function setSearchType(type) {
+    SEARCH_STATE.type = type;
+    syncSearchHash();
+    renderSearchResults();
+}
+
+function renderSearchResults() {
+    const q = SEARCH_STATE.q.trim();
+    const out = $('searchResults');
+    const seg = $('searchSeg');
+    if (!out) return;
+
+    if (!q) {
+        seg.innerHTML = '';
+        $('inFiles').hidden = true;
+        out.innerHTML = `<p class="muted search-hint">${esc(t.typeToSearch)}</p>
+            <div class="sec-index">${SECTION_LIST.map(s => `<div class="sec-row"><span class="sec-ico">${s.icon}</span>
+                <div class="sec-body"><a class="sec-title" href="#/section/${s.id}">${esc(tx(s.title))}</a></div></div>`).join('')}</div>`;
+        return;
+    }
+
+    const arts = search(q);
+    const docs = searchDocs(q);
+    const type = SEARCH_STATE.type;
+    seg.innerHTML = [
+        ['', t.searchAll, arts.length + docs.length],
+        ['topics', t.searchTopics, arts.length],
+        ['docs', t.searchDocs, docs.length]
+    ].map(([k, label, n]) => `<button type="button" class="seg-btn" aria-pressed="${type === k}" onclick="setSearchType('${k}')">${esc(label)} <span class="seg-n">${n}</span></button>`).join('');
+
+    const showArts = type !== 'docs', showDocs = type !== 'topics';
+    const artHtml = arts.map(a => {
+        const cat = CATEGORY_BY_ID[a.category];
+        return `<a class="row" href="#/article/${encodeURIComponent(a.id)}">
+            <span class="row-cat">${esc(cat ? cTitle(cat) : '')}</span>
+            <span class="row-title">${highlight(aTitle(a), q)}</span>
+            <span class="row-snip">${highlight(aSummary(a), q)}</span>
+        </a>`;
+    }).join('');
+    const docHtml = docs.map(d => docRow(d, q)).join('');
+
+    const total = (showArts ? arts.length : 0) + (showDocs ? docs.length : 0);
+    if (!total) {
+        out.innerHTML = `
+            <div class="empty">
+                ${ICON.search}
+                <h3>${esc(t.noResultsTitle)}</h3>
+                <p>${esc(t.noResultsSub)}</p>
+            </div>
+            <section class="section">
+                <div class="section-head"><h2>${esc(t.suggested)}</h2></div>
+                <div class="sec-index">${SECTION_LIST.map(s => `<div class="sec-row"><span class="sec-ico">${s.icon}</span>
+                    <div class="sec-body"><a class="sec-title" href="#/section/${s.id}">${esc(tx(s.title))}</a>
+                    <p class="sec-links">${s.cats.map(id => `<a href="#/category/${id}">${esc(cTitle(CATEGORY_BY_ID[id]))}</a>`).join('')}</p></div></div>`).join('')}</div>
+            </section>`;
+    } else {
+        out.innerHTML = `
+            ${showArts && arts.length ? `<section class="section first">
+                <div class="section-head"><h2>${arts.length} ${esc(t.resultsFor)} "${esc(q)}"</h2></div>
+                <div class="list">${artHtml}</div></section>` : ''}
+            ${showDocs && docs.length ? `<section class="section${showArts && arts.length ? '' : ' first'}">
+                <div class="section-head"><h2>${esc(t.searchDocs)}</h2></div>
+                <div class="list">${docHtml}</div></section>` : ''}`;
+    }
+    searchInsideFiles(q);
+}
+
+/* البحث داخل ملفات Excel وWord — يعمل بعد عرض النتائج الأساسية */
+let FILE_SEARCH_ID = 0;
+async function searchInsideFiles(q) {
+    const sec = $('inFiles');
+    if (!sec || typeof DocView === 'undefined' || !DocView.supported() || SEARCH_STATE.type === 'topics') { if (sec) sec.hidden = true; return; }
+    const tokens = norm(q).split(' ').filter(w => w.length > 1 || /\d/.test(w));
+    if (!tokens.length) { sec.hidden = true; return; }
+    const run = ++FILE_SEARCH_ID;
+    const files = DOCUMENTS.filter(d => d.type === 'sheet' || d.type === 'word');
+    sec.hidden = false;
+    sec.innerHTML = `<div class="section-head"><h2>${esc(t.inFiles)}</h2></div><p class="muted">${esc(t.searchingFiles)}</p>`;
+
+    const found = [];
+    await Promise.all(files.map(async d => {
+        try {
+            const rows = await DocView.extractText(fileHref(docFile(d)), d.type);
+            const hits = rows.filter(r => { const h = norm(r.text); return tokens.every(tk => h.includes(tk)); });
+            if (hits.length) found.push({ d, hits });
+        } catch { /* ملف غير متاح أو محمي */ }
+    }));
+    if (run !== FILE_SEARCH_ID || !$('inFiles')) return;
+    if (!found.length) { sec.hidden = true; return; }
+    found.sort((a, b) => b.hits.length - a.hits.length);
+    sec.innerHTML = `<div class="section-head"><h2>${esc(t.inFiles)}</h2></div>
+        <div class="list">${found.map(({ d, hits }) => `
+            <a class="row file-hit" href="#/doc/${encodeURIComponent(d.id)}?q=${encodeURIComponent(q)}">
+                <span class="row-cat">${docTag(d)}${esc(docTitle(d))} <span class="seg-n">${hits.length}</span></span>
+                ${hits.slice(0, 3).map(h => `<span class="row-snip">${h.where ? `<b>${esc(t.sheet)} ${esc(h.where)}:</b> ` : ''}${highlight(h.text.slice(0, 220), q)}</span>`).join('')}
+            </a>`).join('')}
+        </div>`;
+}
+
+/* ------------------------- اقتراحات أثناء الكتابة ------------------------- */
+let searchTimer;
+let TA = null;   /* { input, box, items, active } */
+
+function attachTypeahead(input) {
+    if (!input || input.dataset.ta) return;
+    input.dataset.ta = '1';
+    const box = document.createElement('div');
+    box.className = 'ta';
+    box.id = input.id + '-ta';
+    box.setAttribute('role', 'listbox');
+    box.hidden = true;
+    input.parentNode.appendChild(box);
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-expanded', 'false');
+    input.setAttribute('aria-controls', box.id);
+
+    input.addEventListener('input', () => {
+        const other = input.id === 'q' ? $('q2') : $('q');
+        if (other) other.value = input.value;
+        toggleClear(input.value);
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => showTypeahead(input, box), 90);
+    });
+    input.addEventListener('focus', () => { if (input.value.trim()) showTypeahead(input, box); });
+    input.addEventListener('blur', () => setTimeout(() => { if (TA && TA.box === box) hideTypeahead(); }, 160));
+    input.addEventListener('keydown', e => {
+        /* الكتابة السريعة: إن لم تُحدَّث القائمة بعد للنص الحالي، تُحدَّث فورًا قبل التنقل أو الاختيار */
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter') && TA && TA.box === box && TA.q !== input.value) {
+            clearTimeout(searchTimer);
+            if (input.value.trim()) showTypeahead(input, box); else hideTypeahead();
+        }
+        const open = TA && TA.box === box && !box.hidden;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            if (!open) { showTypeahead(input, box); return; }
+            e.preventDefault();
+            const n = TA.items.length;
+            TA.active = e.key === 'ArrowDown' ? (TA.active + 1) % n : (TA.active - 1 + n) % n;
+            paintActive();
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            const q = input.value.trim();
+            const pick = open && TA.active > -1 ? TA.items[TA.active] : null;
+            hideTypeahead();
+            input.blur();
+            location.hash = pick ? pick.href : (q ? '#/search?q=' + encodeURIComponent(q) : '#/search');
+        } else if (e.key === 'Escape' && open) {
+            e.stopPropagation();
+            hideTypeahead();
+        }
+    });
+}
+
+function showTypeahead(input, box) {
+    const q = input.value.trim();
+    if (!q) { hideTypeahead(); return; }
+    const arts = search(q).slice(0, 5);
+    const docs = searchDocs(q).slice(0, 3);
+    const items = [
+        ...arts.map(a => {
+            const cat = CATEGORY_BY_ID[a.category];
+            return { href: '#/article/' + encodeURIComponent(a.id),
+                     html: `<span class="ta-title">${highlight(aTitle(a), q)}</span><span class="ta-sub">${esc(cat ? cTitle(cat) : '')}</span>` };
+        }),
+        ...docs.map(d => ({ href: '#/doc/' + encodeURIComponent(d.id),
+                            html: `<span class="ta-title">${docTag(d)}${highlight(docTitle(d), q)}</span><span class="ta-sub">${esc(t.document)}</span>` })),
+        { href: '#/search?q=' + encodeURIComponent(q), html: `<span class="ta-all">${ICON.search}${esc(t.seeAllResults)}</span>`, all: true }
+    ];
+    TA = { input, box, items, active: -1, q: input.value };
+    box.innerHTML = items.map((it, i) => `<a class="ta-item${it.all ? ' ta-more' : ''}" role="option" id="${box.id}-${i}" href="${it.href}" tabindex="-1">${it.html}</a>`).join('');
+    box.querySelectorAll('.ta-item').forEach(a => a.addEventListener('mousedown', e => e.preventDefault()));
+    box.querySelectorAll('.ta-item').forEach(a => a.addEventListener('click', () => { hideTypeahead(); input.blur(); }));
+    box.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+}
+
+function paintActive() {
+    if (!TA) return;
+    TA.box.querySelectorAll('.ta-item').forEach((a, i) => a.classList.toggle('active', i === TA.active));
+    if (TA.active > -1) TA.input.setAttribute('aria-activedescendant', TA.box.id + '-' + TA.active);
+    else TA.input.removeAttribute('aria-activedescendant');
+}
+
+function hideTypeahead() {
+    if (!TA) return;
+    TA.box.hidden = true;
+    TA.input.setAttribute('aria-expanded', 'false');
+    TA.input.removeAttribute('aria-activedescendant');
+    TA = null;
 }
 
 function toggleClear(v) {
@@ -982,7 +1440,8 @@ function clearSearch() {
     $('q').value = '';
     const q2 = $('q2'); if (q2) q2.value = '';
     toggleClear('');
-    location.hash = '#/';
+    hideTypeahead();
+    if (location.hash.startsWith('#/search')) location.hash = '#/';
     $('q').focus();
 }
 
@@ -1112,11 +1571,13 @@ document.addEventListener('keydown', e => {
         if ($('lightbox').classList.contains('open')) closeLightbox();
         else if (document.body.classList.contains('drawer-open')) closeDrawer();
     }
-    /* اختصار "/" للانتقال إلى البحث */
-    if (e.key === '/' && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) {
+    /* اختصار "/" أو Ctrl+K للانتقال إلى البحث */
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
         e.preventDefault();
-        const box = $('q2') || $('q');
-        box.focus(); box.select();
+        const box = $('q3') || $('q2') || (window.innerWidth > 767 ? $('q') : null);
+        if (box) { box.focus(); box.select(); }
+        else location.hash = '#/search';
     }
 });
 
@@ -1125,7 +1586,8 @@ buildIndex();
 
 if (store(LS.collapsed, false)) document.body.classList.add('collapsed');
 
-$('q').addEventListener('input', e => onSearchInput(e.target.value));
+attachTypeahead($('q'));
+if ($('mobileSearchBtn')) $('mobileSearchBtn').addEventListener('click', () => { location.hash = '#/search' + ($('q').value.trim() ? '?q=' + encodeURIComponent($('q').value.trim()) : ''); });
 $('menuBtn').addEventListener('click', toggleDrawer);
 $('overlay').addEventListener('click', closeDrawer);
 $('langBtn').addEventListener('click', toggleLang);

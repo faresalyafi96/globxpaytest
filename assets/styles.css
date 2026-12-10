@@ -4,22 +4,27 @@
    ============================================================================ */
 
 :root {
-    /* لوحة هادئة: أخضر مزرقّ مخفّف + رماديات دافئة قليلاً */
-    --brand:       #4C8C84;
-    --brand-dark:  #3A726B;
-    --brand-light: #EDF4F3;
+    /* هوية GlobXpay: فحمي الشعار + أكوا الشعار (على الخلفيات الداكنة فقط)
+       + أخضر مزرقّ عميق للروابط والأزرار (تباين كافٍ على الأبيض) */
+    --brand:       #00756C;
+    --brand-dark:  #005A53;
+    --brand-light: #E2F3F1;
 
-    --ink-1: #2A3239;
-    --ink-2: #61707C;
-    --ink-3: #94A1AC;
+    --ink-1: #222B2F;
+    --ink-2: #56656C;
+    --ink-3: #85939A;
 
-    --bg:      #F7F8F8;
+    --bg:      #F3F5F5;
     --surface: #FFFFFF;
-    --line:    #E7EAEC;
-    --line-2:  #F0F2F3;
+    --line:    #E0E6E7;
+    --line-2:  #EEF2F2;
 
-    --row-hover: #FAFBFB;
-    --shot-bg:   #FAFBFB;
+    --row-hover: #F8FAFA;
+    --shot-bg:   #F8FAFA;
+
+    --band:      #263136;
+    --band-ink:  #B8C7CB;
+    --aqua:      #00EFDC;
     --mark-bg:   #FBEFC9;
     --mark-ink:  #5C4A15;
 
@@ -44,21 +49,25 @@
 
 /* ---------------------------- الوضع المظلم ---------------------------- */
 [data-theme="dark"] {
-    --brand:       #7FB8B0;
-    --brand-dark:  #97C9C1;
-    --brand-light: #1E2B2A;
+    --brand:       #45CFC2;
+    --brand-dark:  #79DDD3;
+    --brand-light: #15302E;
 
-    --ink-1: #E2E7EA;
-    --ink-2: #A6B2BB;
-    --ink-3: #78868F;
+    --ink-1: #E2E8EA;
+    --ink-2: #A5B3B9;
+    --ink-3: #77868D;
 
-    --bg:      #14181C;
-    --surface: #1B2126;
-    --line:    #2A3238;
-    --line-2:  #232A30;
+    --bg:      #13181B;
+    --surface: #1A2125;
+    --line:    #2A3439;
+    --line-2:  #222A2F;
 
-    --row-hover: #20272C;
-    --shot-bg:   #20272C;
+    --row-hover: #1F272B;
+    --shot-bg:   #1F272B;
+
+    --band:      #1E2A2F;
+    --band-ink:  #9FB2B8;
+    --aqua:      #00EFDC;
     --mark-bg:   #4C4223;
     --mark-ink:  #EEE0B8;
 

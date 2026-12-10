@@ -10,7 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=20">
+<link rel="stylesheet" href="assets/styles.css?v=27">
+<link rel="stylesheet" href="assets/kb.css?v=27">
 <script>
 /* يُطبَّق قبل رسم الصفحة لتفادي وميض الخلفية البيضاء في الوضع المظلم */
 (function () {
@@ -67,13 +68,19 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/>
                 </svg>
-                <input type="search" id="q" autocomplete="off" placeholder="ابحث..." aria-label="البحث">
+                <input type="search" id="q" autocomplete="off" enterkeyhint="search" placeholder="ابحث..." aria-label="البحث">
                 <button class="search-clear" id="qClear" aria-label="مسح البحث">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/>
                     </svg>
                 </button>
             </div>
+
+            <button class="icon-btn mobile-search-btn" id="mobileSearchBtn" aria-label="بحث" title="بحث">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/>
+                </svg>
+            </button>
 
             <button class="icon-btn theme-btn" id="themeBtn" aria-label="الوضع الليلي" title="الوضع الليلي">
                 <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -124,10 +131,19 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js?v=20"></script>
-<script src="data/i18n.js?v=20"></script>
-<script src="data/knowledge-base.js?v=20"></script>
-<script src="data/knowledge-base.en.js?v=20"></script>
-<script src="assets/app.js?v=20"></script>
+<!-- البيانات: المحتوى الأصلي، ثم الإضافات، ثم تعديلات الإدارة -->
+<script src="config.js?v=27"></script>
+<script src="data/i18n.js?v=27"></script>
+<script src="data/knowledge-base.js?v=27"></script>
+<script src="data/knowledge-base.en.js?v=27"></script>
+<script src="data/partners.js?v=27"></script>
+<script src="data/sections.js?v=27"></script>
+<script src="data/updates.js?v=27"></script>
+<script src="data/content-overrides.js?v=27"></script>
+<!-- المنطق -->
+<script src="assets/kb-extend.js?v=27"></script>
+<script src="assets/docview.js?v=27"></script>
+<script src="assets/views-extra.js?v=27"></script>
+<script src="assets/app.js?v=27"></script>
 </body>
 </html>
