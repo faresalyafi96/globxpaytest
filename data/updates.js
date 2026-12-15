@@ -10,6 +10,32 @@
    ============================================================================ */
 const UPDATES = [
     {
+        date: '2026-12-15',
+        title: { ar: 'عرض تدريب الخدمات: قسم جديد "التعامل مع العملاء (SOP)" ومواضيع جديدة للإيداع والسحب والبطاقات', en: 'Services training deck: new "Handling customers (SOP)" section and new topics for deposits, withdrawals and cards' },
+        items: ['docs.servicesTraining', 'sopBasics.verification', 'sopBasics.contactSteps', 'sopBasics.serviceRequests',
+                'sopCases.moneyNotArrived', 'sopCases.escalationContacts', 'sopCases.chargeback', 'sopCases.fraud',
+                'sopCases.suspiciousActivity', 'sopCases.complaints', 'sopCases.escalation', 'sopCases.withdrawalIssues',
+                'sopCases.atmAgentIssues', 'sopBasics.role', 'sopBasics.outbound', 'sopBasics.retention',
+                'sopBasics.extraCare', 'sopBasics.dataProtection', 'cashIn.overview', 'cashOut.overview',
+                'cards.validity', 'cards.expiredCards', 'troubleshooting.cliqNotReceived', 'docs.servicesTrainingPptx']
+    },
+    {
+        date: '2026-12-15',
+        title: { ar: 'تحديث الحسابات والرسوم والحدود والبطاقات حسب عرض تدريب الخدمات', en: 'Accounts, fees, limits and cards updated to match the services training deck' },
+        items: ['accounts.boostAccount', 'accounts.xpandAccount', 'accounts.ezAccount', 'fees.cardFees', 'fees.serviceFees',
+                'fees.cardLimits', 'fees.transactionLimits', 'cashOut.atmCard', 'cashOut.ibanCashOut', 'cards.cardTypes',
+                'cards.goldCard', 'cards.worldCard', 'cards.cardRequestAndLimits', 'accountCreation.mainAccount',
+                'customerInfo.undertaking', 'customerInfo.phoneNumberChange', 'customerInfo.dormant',
+                'troubleshooting.loginIssues', 'troubleshooting.accountCreationIssues', 'troubleshooting.cardWithdrawalIssues',
+                'troubleshooting.cardVisibilityIssues', 'accountClosure.closeAccount', 'cashIn.bankDeposit',
+                'cashIn.alSaudiExchange', 'cashOut.alSaudiCashOut', 'cashIn.visaCard', 'cashIn.efawateercom',
+                'transfers.internalTransfer', 'policies.accountPolicies', 'company.whoWeAre', 'company.coreValues',
+                'company.license', 'contact.channels', 'forms.f1',
+                'guides.front.cardStatus', 'guides.front.editCustomerInfo', 'guides.front.activateCard',
+                'guides.front.resendCardPIN', 'guides.front.unblockCardPIN', 'guides.back.checkCardIssues',
+                'guides.back.checkCardLimits', 'guides.back.checkCardTransactions']
+    },
+    {
         date: '2026-12-10',
         title: { ar: 'Accuindex: فتح الحساب والإيداع أصبحا من بوابة العملاء، وتحديث خطوات السعودي للصرافة، وإضافة "كيفية إغلاق الحساب"', en: 'Accuindex: account opening and deposits now go through the Client Portal; updated Al Saudi Exchange steps; added "How to close an account"' },
         items: ['partners.accuindex', 'cashIn.alSaudiExchange', 'cashOut.alSaudiCashOut', 'accountClosure.closeAccount']

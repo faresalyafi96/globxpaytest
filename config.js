@@ -41,12 +41,13 @@ const config = {
             name: 'تنزيل ملف Charge Back',
             file: 'Chargeback form.pdf',
             steps: [
-                'Verify the customer identity',
-                'Check the transaction that the customer is talking about',
-                'Ask the customer to fill the Charge back form : Mention to the customer that the result might take up to 45 days',
-                'Once the customer send the form, send the email to operations team',
-                'يرجى العلم أنه في حال رغبة العميل بتقديم نموذج اعتراض، يتم استيفاء رسوم بقيمة 5 JOD أو 7 USD تكون الرسوم مستردة في حال ثبت وجود خطأ بالحركة وكان الاعتراض صحيح، أما إذا تبين أن الحركة سليمة ولا يوجد فيها أي خطأ، فتكون الرسوم غير مستردة'
-                     ],
+                "تحقق من هوية العميل، وراجع المعاملة التي يتحدث عنها. يحق للعميل الاعتراض خلال 120 يومًا من المعاملة",
+                "اطلب من العميل تعبئة نموذج الاعتراض، وأخبره أن المعالجة تستغرق حتى 45 يوم عمل حسب التاجر",
+                "بعد أن يرسل العميل النموذج، راسل فريق العمليات ليتابع مع CSC",
+                "اشرح رسوم الاعتراض: 5 دولارات للاعتراض الأول، و10 دولارات للثاني، و650 دولارًا للثالث على نفس المعاملة (≈ 3.55 / 7.09 / 460.85 دينار). تُعاد الرسوم إذا قُبل الاعتراض، وتُحتسب إذا كانت المعاملة صحيحة",
+                "رُفض الاعتراض؟ اعرض على العميل إيصال الشراء الموقّع الذي توفره العمليات",
+                "العميل لم يُجرِ المعاملة أصلًا؟ تعامل معها كمعاملة غير مصرّح بها (إجراء الاحتيال)، دون رسوم إذا تأكدت"
+            ],
             nameEn: 'Chargeback form',
             description: 'نموذج الاعتراض على حركة بطاقة، يعبّئه العميل ويُرسل إلى فريق العمليات.',
             descriptionEn: 'Card transaction dispute form. The customer fills it in and it goes to the Operations team.',
@@ -123,6 +124,38 @@ const config = {
             sizeEn: 1880462,
             visibility: 'internal',
             tags: ['شركاء', 'تداول', 'partners', 'trading', 'client apps', 'call center']
+        },
+        {
+            id: 'docs.servicesTraining',
+            category: 'sopBasics',
+            name: 'عرض تدريب خدمات GlobXPay وإجراءات العمل (PDF)',
+            nameEn: 'GlobXPay services and procedures training deck (PDF)',
+            file: 'documents/GlobXPay_Services_Training_AR.pdf',
+            fileEn: 'documents/GlobXPay_Services_Training_EN.pdf',
+            steps: [],
+            description: 'عرض تدريب الموظفين (60 شريحة): المنتجات والرسوم والحدود، وإجراءات التعامل مع العملاء SOP v2.0، ودليل نظامي CMS Front وBack. بالعربية والإنجليزية.',
+            descriptionEn: 'Staff training deck (60 slides): products, fees and limits, customer handling procedures (SOP v2.0), and the CMS Front and Back guide. Arabic and English.',
+            updated: '2026-12-15',
+            size: 2412527,
+            sizeEn: 2318552,
+            visibility: 'internal',
+            tags: ['تدريب', 'عرض', 'إجراءات', 'SOP', 'training', 'deck', 'procedures', 'CMS']
+        },
+        {
+            id: 'docs.servicesTrainingPptx',
+            category: 'sopBasics',
+            name: 'عرض تدريب خدمات GlobXPay (ملف PowerPoint الأصلي)',
+            nameEn: 'GlobXPay services training deck (original PowerPoint)',
+            file: 'documents/GlobXPay_Services_Training_AR.pptx',
+            fileEn: 'documents/GlobXPay_Services_Training_EN.pptx',
+            steps: [],
+            description: 'نفس عرض التدريب بصيغة PowerPoint، للتنزيل والعرض في جلسات التدريب (الروابط والأزرار تعمل في وضع Slide Show).',
+            descriptionEn: 'The same training deck as PowerPoint, to download and present in training sessions (links and buttons work in Slide Show mode).',
+            updated: '2026-12-15',
+            size: 834866,
+            sizeEn: 814789,
+            visibility: 'internal',
+            tags: ['تدريب', 'بوربوينت', 'training', 'powerpoint', 'pptx']
         }
     ],
 
