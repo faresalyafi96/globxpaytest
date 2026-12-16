@@ -327,6 +327,7 @@ function scrollToSec(id) {
 function viewSection(id) {
     const s = SECTION_LIST.find(x => x.id === id);
     if (!s) { location.hash = '#/'; return; }
+    if (s.href) { location.replace(s.href); return; }   /* قسم له صفحته الخاصة */
     markActiveNav('section/' + id);
     $('topbarTitle').textContent = tx(s.title);
 

@@ -1570,8 +1570,16 @@ Stuck internal transfer (card):
 },
 
 'sopCases.atmAgentIssues': {
-    title: "ATM did not pay out, and agent problems",
-    content: `Card not working (balance, limits, PIN…)? Follow "Card Problems: ATM, POS & Online".
+    title: "Card, ATM and agent problems",
+    content: `Card not working at an ATM, in a shop or online:
+1. Verify the caller
+2. Check the error in CMS Back: balance, limits, blocked PIN…
+3. Guide the customer: activation, top-up, or turning on international / online use
+4. Technical or unclear? Pass it to Operations or the tech team
+
+💡 Full steps in "Card Problems: ATM, POS & Online".
+
+🚨 Card lost or stolen? Follow the "Fraud and lost cards" procedure now.
 
 ATM did not pay out or kept the card:
 1. Take the ATM's location and bank, the date, time, amount and a photo of the receipt

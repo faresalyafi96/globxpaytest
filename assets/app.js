@@ -176,7 +176,7 @@ function renderShell() {
     const catLink = c => `<a class="nav-link nav-sub" href="#/category/${c.id}" data-nav="category/${c.id}">
             <span>${esc(cTitle(c))}</span><span class="nav-count">${count(c.id)}</span></a>`;
 
-    const groups = SECTION_LIST.map(s => {
+    const groups = SECTION_LIST.filter(s => !s.nav).map(s => {
         const open = openSet.has(s.id);
         return `<div class="nav-sec${open ? ' open' : ''}" data-sec="${s.id}">
             <button type="button" class="nav-link nav-sec-btn" aria-expanded="${open}" aria-controls="navsec-${s.id}"
@@ -194,6 +194,7 @@ function renderShell() {
         <a class="nav-link" href="#/" data-nav="home">${ICON.home}<span>${esc(t.navHome)}</span></a>
         <a class="nav-link" href="#/documents" data-nav="documents">${ICON.doc}<span>${esc(t.navDocs)}</span><span class="nav-count">${DOCUMENTS.length}</span></a>
         <a class="nav-link" href="#/faq" data-nav="faq">${ICON.faq}<span>${esc(t.navFaq)}</span><span class="nav-count">${FAQS.length}</span></a>
+        ${typeof SOP_MODULES !== 'undefined' && SOP_MODULES.length ? `<a class="nav-link" href="#/sop" data-nav="sop" title="${esc(tx(SOP_GUIDE.title))}">${SOP_GUIDE.icon}<span>${esc(tx(SOP_GUIDE.title))}</span><span class="nav-count">${SOP_MODULES.filter(m => m.num).length}</span></a>` : ''}
         <p class="nav-group-label">${esc(t.navSections)}</p>
         ${groups}
     `;
@@ -253,15 +254,18 @@ function exitPreview() {
 }
 
 function markActiveNav(key) {
-    document.querySelectorAll('[data-nav]').forEach(a => {
-        a.classList.toggle('active', a.dataset.nav === key);
-        if (a.dataset.nav === key) a.setAttribute('aria-current', 'page');
-        else a.removeAttribute('aria-current');
-    });
     /* القسم الذي يحتوي الصفحة الحالية يُفتح ويُميَّز */
     let secId = '';
     if (key.startsWith('section/')) secId = key.slice(8);
     else if (key.startsWith('category/')) secId = (CAT_SECTION[key.slice(9)] || {}).id || '';
+    /* قسم له صفحته الخاصة (مثل دليل SOP) يُميَّز رابطه في القائمة */
+    const alias = ((SECTION_LIST.find(s => s.id === secId) || {}).nav) || '';
+    document.querySelectorAll('[data-nav]').forEach(a => {
+        const on = a.dataset.nav === key || (!!alias && a.dataset.nav === alias);
+        a.classList.toggle('active', on);
+        if (on) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+    });
     const saved = new Set(store(LS.navOpen, []));
     document.querySelectorAll('.nav-sec').forEach(box => {
         const here = box.dataset.sec === secId;
@@ -782,6 +786,7 @@ function route() {
     if (parts[0] === 'documents')            return viewDocuments(params);
     if (parts[0] === 'doc'      && parts[1]) return viewDoc(decodeURIComponent(parts[1]), params);
     if (parts[0] === 'faq')                  return viewFaq(params);
+    if (parts[0] === 'sop' && typeof viewSop === 'function') return viewSop(parts[1] ? decodeURIComponent(parts[1]) : '', params);
     if (parts[0] === 'search') {
         const q = params.get('q') || '';
         $('q').value = q;
@@ -818,8 +823,8 @@ function viewHome() {
         <div class="sec-row">
             <span class="sec-ico">${s.icon}</span>
             <div class="sec-body">
-                <a class="sec-title" href="#/section/${s.id}">${esc(tx(s.title))}</a>
-                <p class="sec-links">${s.cats.map(id => `<a href="#/category/${id}">${esc(cTitle(CATEGORY_BY_ID[id]))}</a>`).join('')}</p>
+                <a class="sec-title" href="${sectionHref(s)}">${esc(tx(s.title))}</a>
+                <p class="sec-links">${sectionLinks(s)}</p>
             </div>
         </div>`).join('');
 
@@ -881,6 +886,7 @@ function viewHome() {
             </div>
 
             <aside class="home-side">
+                ${typeof sopHomeCard === 'function' ? sopHomeCard() : ''}
                 <section class="section">
                     <div class="section-head">
                         <h2>${esc(t.pinnedDocs)}</h2>
@@ -918,10 +924,19 @@ function rowArticle(a) {
     </a>`;
 }
 
+/* رابط القسم: صفحته الخاصة إن وُجدت (مثل دليل SOP)، وإلا صفحة القسم */
+function sectionHref(s) { return s.href || '#/section/' + s.id; }
+
+/* روابط ما تحت القسم في الفهارس: وحدات الدليل لقسم SOP، وإلا التصنيفات */
+function sectionLinks(s) {
+    if (s.nav === 'sop' && typeof sopHomeLinks === 'function') return sopHomeLinks();
+    return s.cats.map(id => `<a href="#/category/${id}">${esc(cTitle(CATEGORY_BY_ID[id]))}</a>`).join('');
+}
+
 /* فتات التنقل حتى القسم الرئيسي */
 function sectionCrumb(catId) {
     const s = CAT_SECTION[catId];
-    return s ? { label: tx(s.title), href: '#/section/' + s.id } : null;
+    return s ? { label: tx(s.title), href: sectionHref(s) } : null;
 }
 
 /* ================================ الأقسام ================================ */
@@ -996,27 +1011,19 @@ function articleCrumbs(a, cat) {
     return [home, sec, { label: cat ? cTitle(cat) : '', href: '#/category/' + a.category }, { label: aTitle(a) }].filter(Boolean);
 }
 
-function viewArticle(id) {
-    const a = ARTICLE_BY_ID[id];
-    if (!a) { location.hash = '#/'; return; }
+/* تنبيه "بحاجة لتأكيد" على الموضوع (REVIEW في data/sections.js) */
+function reviewNote(a) {
+    if (!a.review) return '';
+    return `<div class="review-note" role="note">
+            ${ICON.alert}
+            <div><strong>${esc(t.reviewTitle)}</strong><p>${esc(tx(a.review))}</p>
+            ${a.review.link && ARTICLE_BY_ID[a.review.link] ? `<a class="text-link" href="#/article/${encodeURIComponent(a.review.link)}">${esc(t.openThatTopic)}: ${esc(aTitle(ARTICLE_BY_ID[a.review.link]))}</a>` : ''}</div>
+        </div>`;
+}
 
-    const cat = CATEGORY_BY_ID[a.category];
-    markActiveNav('category/' + a.category);
-    $('topbarTitle').textContent = aTitle(a);
-    recordView(id);
-
-    const related = (a.relatedArticles || []).map(r => ARTICLE_BY_ID[r]).filter(Boolean);
-    const custom = a.type && typeof ARTICLE_RENDERERS !== 'undefined' && ARTICLE_RENDERERS[a.type]
-        ? ARTICLE_RENDERERS[a.type](a) : null;
-
-    /* المستند المرفق — بطاقة عرض/تنزيل، وإلا زر التنزيل كما كان */
-    const doc = a.docId && DOC_BY_ID[a.docId];
-    const fileBtn = (!doc && a.file)
-        ? `<a class="btn" href="${encodeURI(a.file)}" download>${ICON.down} ${esc(t.download)}</a>` : '';
-
-    const licenseBtn = a.category === 'company'
-        ? `<a class="btn btn-ghost" href="globxpaypres.pdf" download>${ICON.down} ${esc(t.download)} PDF</a>` : '';
-
+/* نص الموضوع: المقدمة والخطوات والملاحظات والمحتوى والصور والفيديو.
+   تستخدمه صفحة الموضوع وصفحات دليل SOP. */
+function articleProse(a, doc) {
     SHOW_STEP_COPY = a.category !== 'troubleshooting';
 
     const artSteps = aSteps(a);
@@ -1038,6 +1045,37 @@ function viewArticle(id) {
     /* للمستندات بدون خطوات: الوصف يظهر في بطاقة المستند فلا يتكرر في النص */
     const bodyText = (!artSteps.length && aContent(a) && !(doc && aContent(a).trim() === docDesc(doc).trim())) ? formatContent(aContent(a)) : '';
 
+    return `${introBlock}
+                ${stepsBlock}
+                ${notesBlock}
+                ${bodyText}
+                ${shots(a.images, a.copyableImages)}
+                ${clips(a.videos)}`;
+}
+
+function viewArticle(id) {
+    const a = ARTICLE_BY_ID[id];
+    if (!a) { location.hash = '#/'; return; }
+
+    const cat = CATEGORY_BY_ID[a.category];
+    markActiveNav('category/' + a.category);
+    $('topbarTitle').textContent = aTitle(a);
+    recordView(id);
+
+    const related = (a.relatedArticles || []).map(r => ARTICLE_BY_ID[r]).filter(Boolean);
+    const custom = a.type && typeof ARTICLE_RENDERERS !== 'undefined' && ARTICLE_RENDERERS[a.type]
+        ? ARTICLE_RENDERERS[a.type](a) : null;
+
+    /* المستند المرفق — بطاقة عرض/تنزيل، وإلا زر التنزيل كما كان */
+    const doc = a.docId && DOC_BY_ID[a.docId];
+    const fileBtn = (!doc && a.file)
+        ? `<a class="btn" href="${encodeURI(a.file)}" download>${ICON.down} ${esc(t.download)}</a>` : '';
+
+    const licenseBtn = a.category === 'company'
+        ? `<a class="btn btn-ghost" href="globxpaypres.pdf" download>${ICON.down} ${esc(t.download)} PDF</a>` : '';
+
+    const prose = custom ? '' : articleProse(a, doc);
+
     const meta = [
         a.updated ? `<span>${ICON.clock}${esc(t.updated)}: ${esc(fmtDate(a.updated))}</span>` : '',
         custom && custom.meta ? `<span>${esc(t.status)}: ${esc(custom.meta)}</span>` : '',
@@ -1045,11 +1083,7 @@ function viewArticle(id) {
         visBadge(a.visibility)
     ].filter(Boolean).join('');
 
-    const review = a.review ? `<div class="review-note" role="note">
-            ${ICON.alert}
-            <div><strong>${esc(t.reviewTitle)}</strong><p>${esc(tx(a.review))}</p>
-            ${a.review.link && ARTICLE_BY_ID[a.review.link] ? `<a class="text-link" href="#/article/${encodeURIComponent(a.review.link)}">${esc(t.openThatTopic)}: ${esc(aTitle(ARTICLE_BY_ID[a.review.link]))}</a>` : ''}</div>
-        </div>` : '';
+    const review = reviewNote(a);
 
     const lead = custom && custom.lead ? custom.lead : `${t.inCategory}: ${cat ? cTitle(cat) : ''}`;
 
@@ -1063,6 +1097,7 @@ function viewArticle(id) {
                 ${meta ? `<p class="page-meta">${meta}</p>` : ''}
             </div>
 
+            ${typeof sopTopicBanner === 'function' ? sopTopicBanner(a.id) : ''}
             ${a.archived ? `<div class="review-note">${ICON.alert}<div><p>${esc(t.archivedNote)}</p></div></div>` : ''}
             ${review}
 
@@ -1074,14 +1109,7 @@ function viewArticle(id) {
             ${doc ? docCard(doc) : ''}
 
             ${custom ? `<div class="typed-body">${custom.html}</div>` : `
-            <article class="prose">
-                ${introBlock}
-                ${stepsBlock}
-                ${notesBlock}
-                ${bodyText}
-                ${shots(a.images, a.copyableImages)}
-                ${clips(a.videos)}
-            </article>`}
+            <article class="prose">${prose}</article>`}
 
             ${related.length && a.type !== 'partner' ? `
             <section class="section related-section">
@@ -1258,7 +1286,7 @@ function renderSearchResults() {
         $('inFiles').hidden = true;
         out.innerHTML = `<p class="muted search-hint">${esc(t.typeToSearch)}</p>
             <div class="sec-index">${SECTION_LIST.map(s => `<div class="sec-row"><span class="sec-ico">${s.icon}</span>
-                <div class="sec-body"><a class="sec-title" href="#/section/${s.id}">${esc(tx(s.title))}</a></div></div>`).join('')}</div>`;
+                <div class="sec-body"><a class="sec-title" href="${sectionHref(s)}">${esc(tx(s.title))}</a></div></div>`).join('')}</div>`;
         return;
     }
 
@@ -1293,8 +1321,8 @@ function renderSearchResults() {
             <section class="section">
                 <div class="section-head"><h2>${esc(t.suggested)}</h2></div>
                 <div class="sec-index">${SECTION_LIST.map(s => `<div class="sec-row"><span class="sec-ico">${s.icon}</span>
-                    <div class="sec-body"><a class="sec-title" href="#/section/${s.id}">${esc(tx(s.title))}</a>
-                    <p class="sec-links">${s.cats.map(id => `<a href="#/category/${id}">${esc(cTitle(CATEGORY_BY_ID[id]))}</a>`).join('')}</p></div></div>`).join('')}</div>
+                    <div class="sec-body"><a class="sec-title" href="${sectionHref(s)}">${esc(tx(s.title))}</a>
+                    <p class="sec-links">${sectionLinks(s)}</p></div></div>`).join('')}</div>
             </section>`;
     } else {
         out.innerHTML = `

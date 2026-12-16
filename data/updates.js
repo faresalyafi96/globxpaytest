@@ -10,6 +10,12 @@
    ============================================================================ */
 const UPDATES = [
     {
+        date: '2026-12-16',
+        link: '#/sop',
+        title: { ar: 'دليل "التعامل مع العملاء (SOP)" في القائمة: كل إجراءات الوحدات 11–20 في صفحات سهلة القراءة', en: '"Handling customers (SOP)" handbook in the menu: every procedure from modules 11–20 on easy-to-read pages' },
+        items: ['sopCases.atmAgentIssues', 'sopCases.fraud', 'sopBasics.role', 'company.coreValues']
+    },
+    {
         date: '2026-12-15',
         title: { ar: 'عرض تدريب الخدمات: قسم جديد "التعامل مع العملاء (SOP)" ومواضيع جديدة للإيداع والسحب والبطاقات', en: 'Services training deck: new "Handling customers (SOP)" section and new topics for deposits, withdrawals and cards' },
         items: ['docs.servicesTraining', 'sopBasics.verification', 'sopBasics.contactSteps', 'sopBasics.serviceRequests',

@@ -56,7 +56,9 @@ const SECTIONS = [
       desc:  { ar: 'حلول للمشاكل التي تواجه العملاء.', en: 'Fixes for common customer problems.' },
       cats: ['troubleshooting'] },
 
-    { id: 'handling', icon: SECTION_ICONS.handling,
+    /* nav/href: لهذا القسم صفحته الخاصة (دليل SOP في data/sop.js)، فيظهر في القائمة
+       رابطًا واحدًا بدل قائمة تصنيفات، وروابط القسم تفتح الدليل */
+    { id: 'handling', icon: SECTION_ICONS.handling, nav: 'sop', href: '#/sop',
       title: { ar: 'التعامل مع العملاء (SOP)', en: 'Handling customers (SOP)' },
       desc:  { ar: 'التحقق من الهوية، وخطوات التواصل، والطلبات، والشكاوى والتصعيد، والاحتيال وحماية البيانات.', en: 'Verification, contact steps, requests, complaints and escalation, fraud and data protection.' },
       cats: ['sopBasics', 'sopCases'] },
@@ -132,6 +134,14 @@ const RELATED = {
 
 /* ----------------- ملاحظات مراجعة (لا تغيّر المحتوى الأصلي) ----------------- */
 const REVIEW = {
+    'sopCases.fraud': {
+        ar: 'بحاجة لتأكيد: تشير SOP (البند 6.4) إلى خط يعمل 24/7 للإبلاغ عن فقدان البطاقة أو سرقتها أو الاحتيال، لكن الرقم لم يُحدد بعد في دليل التدريب. أضيفوه هنا عند تأكيده.',
+        en: 'Needs confirmation: the SOP (section 6.4) mentions a 24/7 line for reporting lost or stolen cards and fraud, but the training deck does not give the number yet. Add it here once confirmed.'
+    },
+    'sopBasics.role': {
+        ar: 'بحاجة لتأكيد: تذكر SOP أيضًا نظام "Mylers"، لكن استخدامه لم يُحدد بعد. وإذا انتقل مركز الاتصال من Infobip، يجب تحديث جدول الأنظمة.',
+        en: 'Needs confirmation: the SOP also mentions a system called "Mylers", but its use is not defined yet. If the contact center moves off Infobip, update the systems table.'
+    },
     'valetaxGuide.cardCost': {
         ar: 'بحاجة لتأكيد: دليل تطبيقات الشركاء (7 كانون الأول 2026) وملف أسعار البطاقات يذكران أن البطاقة الذهبية بالدولار لعملاء Valetax بسعر 15 دولار، بينما يذكر هذا الموضوع 20 دولار. لم يُعدَّل المحتوى بانتظار تأكيد الإدارة.',
         en: 'Needs confirmation: the client apps guide (7 Dec 2026) and the card price file give the Valetax Gold USD card as USD 15, while this topic says USD 20. The content has not been changed until management confirms.'

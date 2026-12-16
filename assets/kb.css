@@ -472,3 +472,120 @@ table.glance tbody tr:hover td { background: var(--row-hover); }
 }
 
 .acc-tag { display: inline-block; font-size: 11.5px; font-weight: 600; color: var(--brand-dark); background: var(--brand-light); border-radius: 5px; padding: 0 7px; margin-inline-end: 8px; vertical-align: 1px; }
+
+/* ============================ دليل التعامل مع العملاء (SOP) ============================ */
+.sop .page-head p { max-width: 72ch; }
+.sop-badge {
+    display: inline-block; margin-bottom: 6px; padding: 2px 10px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; color: var(--brand-dark); background: var(--brand-light);
+}
+
+/* اختصارات حسب الحالة */
+.sop-quick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px; }
+.sop-quick-item {
+    display: flex; flex-direction: column; gap: 1px; padding: 10px 14px;
+    border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface);
+    transition: border-color .15s;
+}
+.sop-quick-item > span:first-child { font-size: 14px; font-weight: 600; color: var(--ink-1); }
+.sop-quick-mod { font-size: 12.3px; color: var(--ink-3); }
+.sop-quick-item:hover { border-color: var(--brand); }
+.sop-quick-item:hover > span:first-child { color: var(--brand); }
+
+/* قائمة الوحدات */
+.sop-mods { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.sop-mod { display: flex; gap: 16px; padding: 16px 18px; align-items: flex-start; }
+.sop-mod + .sop-mod { border-top: 1px solid var(--line-2); }
+.sop-num {
+    flex-shrink: 0; width: 44px; height: 44px; display: grid; place-items: center;
+    border-radius: 10px; background: var(--brand-light); color: var(--brand);
+    font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.sop-num svg { width: 22px; height: 22px; }
+.sop-mod-start .sop-num { background: var(--brand); color: var(--surface); }
+.sop-mod-body { flex: 1; min-width: 0; }
+.sop-mod-title { font-size: 16px; font-weight: 600; color: var(--ink-1); }
+.sop-mod-title:hover { color: var(--brand); }
+.sop-mod-meta { display: block; margin-top: 1px; font-size: 12.5px; color: var(--ink-3); }
+.sop-mod-desc { margin-top: 4px; font-size: 14px; line-height: 1.75; color: var(--ink-2); }
+.sop-mod-topics { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 6px; font-size: 13.4px; }
+.sop-mod-topics a { color: var(--brand); }
+.sop-mod-topics a:hover { text-decoration: underline; }
+.sop-foot { margin-top: 6px; font-size: 13.5px; color: var(--ink-2); }
+
+/* صفحة الوحدة */
+.sop-toc { margin-bottom: 28px; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.sop-toc h2 { margin-bottom: 6px; font-size: 13.5px; font-weight: 600; color: var(--ink-3); }
+.sop-toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.sop-toc li { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; line-height: 1.75; }
+.sop-toc .n {
+    flex-shrink: 0; width: 22px; height: 22px; margin-top: 2px; display: inline-grid; place-items: center;
+    border-radius: 50%; background: var(--brand-light); color: var(--brand); font-size: 12px; font-weight: 700;
+}
+.sop-toc a { color: var(--ink-1); }
+.sop-toc a:hover { color: var(--brand); text-decoration: underline; }
+
+.sop-topic { scroll-margin-top: calc(var(--header-h) + 18px); }
+.sop-topic:focus { outline: none; }
+.sop-topic + .sop-topic { margin-top: 34px; padding-top: 28px; border-top: 1px solid var(--line); }
+.sop-topic-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; margin-bottom: 12px; }
+.sop-topic-head h2 { font-size: 19px; font-weight: 700; line-height: 1.5; color: var(--ink-1); }
+.sop-open { display: inline-flex; align-items: center; gap: 5px; font-size: 12.8px; color: var(--ink-3); }
+.sop-open svg { width: 14px; height: 14px; }
+.sop-open:hover { color: var(--brand); }
+
+.sop-pager { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); }
+.sop-pager-link {
+    display: flex; flex-direction: column; gap: 2px; padding: 12px 16px;
+    border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); transition: border-color .15s;
+}
+.sop-pager-next { text-align: end; }
+.sop-pager-label { font-size: 12.5px; color: var(--ink-3); }
+.sop-pager-title { font-size: 14.5px; font-weight: 600; color: var(--ink-1); }
+.sop-pager-link:hover { border-color: var(--brand); }
+.sop-pager-link:hover .sop-pager-title { color: var(--brand); }
+.sop-pager-index { align-self: center; padding: 8px 6px; font-size: 13.5px; font-weight: 600; color: var(--brand); }
+.sop-pager-index:hover { text-decoration: underline; }
+
+/* شريط "جزء من دليل SOP" أعلى صفحة الموضوع */
+.sop-banner {
+    display: flex; align-items: center; gap: 12px; margin: -6px 0 18px; padding: 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--brand) 26%, var(--line)); border-radius: var(--r);
+    background: var(--brand-light); color: var(--ink-1); font-size: 13.6px; line-height: 1.6;
+}
+.sop-banner-ico { color: var(--brand); flex-shrink: 0; }
+.sop-banner-ico svg { width: 20px; height: 20px; display: block; }
+.sop-banner-text { flex: 1; min-width: 0; color: var(--ink-2); }
+.sop-banner-text strong { display: block; font-weight: 600; color: var(--ink-1); }
+.sop-banner-go { flex-shrink: 0; font-size: 13.4px; font-weight: 600; color: var(--brand); }
+.sop-banner:hover .sop-banner-go { text-decoration: underline; }
+
+/* بطاقة الدليل في الصفحة الرئيسية */
+.sop-home { padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--brand) 26%, var(--line)); border-radius: var(--r); background: var(--brand-light); }
+.sop-home-head { display: flex; gap: 12px; align-items: flex-start; color: var(--ink-1); }
+.sop-home-head .sop-banner-ico { margin-top: 2px; }
+.sop-home-head strong { display: block; font-size: 15px; font-weight: 600; }
+.sop-home-head:hover strong { color: var(--brand); }
+.sop-home-sub { display: block; font-size: 12.8px; color: var(--ink-2); }
+.sop-home-links { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 8px; padding-inline-start: 32px; font-size: 13.2px; }
+.sop-home-links a { color: var(--brand); }
+.sop-home-links a:hover { text-decoration: underline; }
+.sop .nowrap { white-space: nowrap; }
+
+@media (max-width: 640px) {
+    .sop-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .sop-quick-item { padding: 9px 11px; }
+    .sop-quick-item > span:first-child { font-size: 13.4px; line-height: 1.5; }
+    .sop-mod { gap: 12px; padding: 14px; }
+    .sop-num { width: 38px; height: 38px; font-size: 16px; }
+    .sop-topic-head h2 { font-size: 17.5px; }
+    .sop-pager { grid-template-columns: 1fr 1fr; }
+    .sop-pager-index { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+    .sop-banner { flex-wrap: wrap; }
+    .sop-banner-go { flex-basis: 100%; padding-inline-start: 32px; }
+}
+
+@media print {
+    .sop-pager, .sop-open, .sop-banner { display: none !important; }
+    .sop-topic { break-inside: auto; }
+}
