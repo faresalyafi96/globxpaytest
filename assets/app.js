@@ -918,7 +918,7 @@ function rowArticle(a) {
     const cat = CATEGORY_BY_ID[a.category];
     const d = a.docId && DOC_BY_ID[a.docId];
     return `<a class="row" href="#/article/${encodeURIComponent(a.id)}">
-        <span class="row-cat">${d ? docTag(d) : ''}${esc(cat ? cTitle(cat) : '')}${newBadge(a.updated)}</span>
+        <span class="row-cat">${d ? docTag(d) : ''}${esc(cat ? cTitle(cat) : '')}</span>
         <span class="row-title">${esc(aTitle(a))}</span>
         <span class="row-snip">${esc(aSummary(a))}</span>
     </a>`;

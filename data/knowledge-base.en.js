@@ -669,6 +669,23 @@ Linking a card to a supplementary account:
 2. The existing supplementary account appears; if it does not, choose Add Beneficiary and follow the steps`
 },
 
+'cards.closeCard': {
+    title: "Closing a card",
+    content: `⚠️ Closing a card is final: once its status is changed to Closed, it cannot be activated again.
+
+If the customer asks to close a card permanently:
+1. Verify the customer's identity
+2. Tell them the closure is final, and the card can never be activated again
+3. Guide them to move the balance off the card before it is closed
+4. We do not close the card ourselves: ask the customer to email info@globxpay.com from their registered email with:
+• Their full name
+• Their national ID number
+• Their mobile number
+• The last 4 digits of the card they want to close
+
+🚨 Card lost or stolen, or fraud? That is not a closure request: block the card at once in CMS Front and follow the "Fraud and lost cards" procedure.`
+},
+
 'fees.cardLimits': {
     title: 'Card Transaction Limits',
     content: `ATM, online and contactless limits for the standard card.
@@ -1402,7 +1419,9 @@ Stopping or closing a card at the customer's request:
 1. Verify the customer
 2. Guide them to move the balance off the card, then freeze it in the app
 3. Ask them to email info@globxpay.com from their registered email to request the card closure
-4. The email must include: last 4 digits of the card, full name, date of birth and national number
+4. The email must include: full name, national ID number, mobile number and the last 4 digits of the card
+
+⚠️ A permanent closure (status Closed) cannot be undone, and the card cannot be activated afterwards. Details in "Closing a card".
 
 🚨 Card lost, stolen or fraud? Stop it immediately in CMS Front and follow "Fraud and lost cards".
 

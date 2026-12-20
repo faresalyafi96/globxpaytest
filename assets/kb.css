@@ -135,7 +135,7 @@
 [data-theme="dark"] .ftag-image { background: #3A2D12; color: #F2D08E; }
 .row-cat .ftag, .ta-title .ftag { margin-inline-end: 7px; min-width: 0; font-size: 10.5px; padding: 0 5px; vertical-align: 1px; }
 
-.vis, .new-badge {
+.vis {
     display: inline-flex; align-items: center; gap: 4px;
     font-size: 11.5px; font-weight: 600; line-height: 1.6;
     padding: 0 8px; border-radius: 100px; vertical-align: 2px;
@@ -145,8 +145,6 @@
 .vis svg { width: 12px; height: 12px; }
 .vis-share { background: var(--brand-light); color: var(--brand-dark); }
 .vis-conf { background: var(--danger-bg); color: var(--danger-ink); }
-.new-badge { background: #D6FAF5; color: #005A53; }
-[data-theme="dark"] .new-badge { background: #10403B; color: #8FF2E6; }
 
 .page-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 8px; font-size: 13px; color: var(--ink-3); }
 .page-meta > span { display: inline-flex; align-items: center; gap: 5px; }

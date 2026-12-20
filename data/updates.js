@@ -10,6 +10,11 @@
    ============================================================================ */
 const UPDATES = [
     {
+        date: '2026-12-20',
+        title: { ar: 'إضافة «إغلاق البطاقة» في البطاقات المدفوعة مسبقًا: الإغلاق نهائي ويتم بطلب من العميل بالبريد الإلكتروني', en: 'Added "Closing a card" under prepaid cards: closure is final and is requested by the customer by email' },
+        items: ['cards.closeCard', 'sopBasics.serviceRequests']
+    },
+    {
         date: '2026-12-16',
         link: '#/sop',
         title: { ar: 'دليل "التعامل مع العملاء (SOP)" في القائمة: كل إجراءات الوحدات 11–20 في صفحات سهلة القراءة', en: '"Handling customers (SOP)" handbook in the menu: every procedure from modules 11–20 on easy-to-read pages' },

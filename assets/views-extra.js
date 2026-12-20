@@ -17,12 +17,6 @@ function fmtDate(iso) {
     } catch { return iso; }
 }
 
-/* "جديد" لما أُضيف أو حُدّث خلال آخر 21 يومًا */
-function isRecent(iso, days) {
-    if (!iso) return false;
-    const d = new Date(iso + 'T00:00:00');
-    return !isNaN(d) && (Date.now() - d.getTime()) < (days || 21) * 864e5 && d.getTime() <= Date.now() + 864e5;
-}
 
 function fmtSize(n) {
     if (!n) return '';
@@ -56,9 +50,6 @@ function visBadge(v, always) {
     return always ? `<span class="vis">${esc(t.visInternal)}</span>` : '';
 }
 
-function newBadge(iso) {
-    return isRecent(iso) ? `<span class="new-badge">${esc(t.newBadge)}</span>` : '';
-}
 
 /* صف مستند في القوائم */
 function docRow(d, q) {
@@ -72,7 +63,7 @@ function docRow(d, q) {
     return `<div class="doc-row">
         ${docTag(d)}
         <div class="doc-main">
-            <a class="doc-title" href="#/doc/${encodeURIComponent(d.id)}">${hl(docTitle(d))}</a>${newBadge(d.updated)}${visBadge(d.visibility)}
+            <a class="doc-title" href="#/doc/${encodeURIComponent(d.id)}">${hl(docTitle(d))}</a>${visBadge(d.visibility)}
             ${docDesc(d) ? `<p class="doc-desc">${hl(docDesc(d))}</p>` : ''}
             ${meta ? `<p class="doc-meta">${meta}</p>` : ''}
         </div>
