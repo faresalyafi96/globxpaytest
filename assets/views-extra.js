@@ -148,10 +148,22 @@ function renderPartner(a) {
                     `<li><strong>${pm(x.t)}</strong><span>${pm(x.d)}</span></li>`).join('')}</ol>`;
         }).join('');
     };
+    /* نص الخطوات للنسخ: العنوان، ثم كل مجموعة بعنوانها وخطواتها بترقيم متصل */
+    const stepsPlain = d => {
+        let n = 0;
+        const out = [plainMarks(tx(d.title))];
+        d.groups.forEach(g => {
+            out.push('', plainMarks(tx(g.title)).replace(/:?$/, ':'));
+            g.steps.forEach(x => out.push(`${++n}. ${plainMarks(tx(x.t))}: ${plainMarks(tx(x.d))}`));
+        });
+        return out;
+    };
+    /* الخطوات المرقّمة تأتي مع زر «نسخ الخطوات» */
+    const copyableSteps = d => (d.groups && d.groups.length) ? stepsGroup(stepGroups(d), stepsPlain(d)) : '';
     const flow = d => d ? `<div class="flow-card">
             <h3>${pm(d.title)}</h3>
             ${d.flow ? `<ol class="flow">${d.flow.map(f => `<li>${pm(f)}</li>`).join('')}</ol>` : ''}
-            ${stepGroups(d)}
+            ${copyableSteps(d)}
             ${plist(d.notes)}
         </div>` : '';
     const stacked = [p.deposit, p.withdrawal].some(d => d && d.groups);

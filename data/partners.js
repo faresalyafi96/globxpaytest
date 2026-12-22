@@ -151,7 +151,7 @@ const PARTNERS = [
 /* ------------------------------- 1 Accuindex ------------------------------ */
 {
     id: 'accuindex',
-    updated: '2026-12-10',      /* تاريخ آخر تحديث لهذه الصفحة إن كان بعد تاريخ الدليل */
+    updated: '2026-12-22',      /* تاريخ آخر تحديث لهذه الصفحة إن كان بعد تاريخ الدليل */
     name: L('Accuindex', 'Accuindex'),
     short: L('Accuindex', 'Accuindex'),
     tagline: L('تطبيق GlobXpay بعلامة Accuindex. ينشئ العميل محفظته من بوابة العملاء في Accuindex، ثم يدخل التطبيق برقم المرجع.', 'Accuindex-branded GlobXpay app. Customers create their wallet in the Accuindex Client Portal, then log in to the app with a reference number.'),
@@ -175,24 +175,25 @@ const PARTNERS = [
         eligibility: PARTNER_STD.eligibility,
         callout: L('**السحب لا يتم من التطبيق.** يتواصل العميل مع مدير حسابه في Accuindex.', '**Withdrawals are not done in the app.** The customer contacts their Accuindex account manager.')
     },
-    /* حُدّث في 10 كانون الأول 2026 بطلب الإدارة: خطوات تمويل حساب MT5 من بوابة العملاء */
+    /* حُدّث في 10 كانون الأول 2026 بطلب الإدارة: خطوات تمويل حساب MT5 من بوابة العملاء.
+       وحُدّث في 22 كانون الأول 2026 بنص الإدارة: فتح الحساب أو التمويل، والدفع من التطبيق */
     deposit: {
-        title: L('تمويل حساب MT5 عبر محفظة GlobXpay', 'Fund your MT5 account through GlobXpay Wallet'),
+        title: L('كيفية فتح حساب أو تمويل حساب MT5 عبر محفظة GlobXpay', 'How to open an account or fund your MT5 account through the GlobXpay wallet'),
         groups: [
             { title: L('في بوابة العملاء (Client Portal)', 'In the Client Portal'), steps: [
                 { t: L('تسجيل الدخول', 'Log in'), d: L('ادخل إلى my.accuindex.com، واختر [[Client Portal]] (وليس IB Portal)، ثم سجّل الدخول.', 'Go to my.accuindex.com, select [[Client Portal]] (not IB Portal) and log in.') },
                 { t: L('بدء الإيداع', 'Start your deposit'), d: L('اختر [[Deposit]]، ثم اختر [[GlobXpay]].', 'Select [[Deposit]], then choose [[GlobXpay]].') },
                 { t: L('اختيار الحساب', 'Choose your account'), d: L('اختر الحساب الذي تريد الإيداع فيه.', 'Select the account you want to deposit into.') },
-                { t: L('إنشاء المحفظة', 'Create your wallet'), d: L('اضغط [[Create Wallet]]، واملأ بياناتك، ثم أرسلها.', 'Click [[Create Wallet]], fill in your information and submit.') }
+                { t: L('إنشاء المحفظة', 'Create your wallet'), d: L('اضغط على [[Create Wallet]]، واملأ بياناتك، ثم أرسلها.', 'Click [[Create Wallet]], fill in your information and submit.') }
             ]},
             { title: L('على الهاتف', 'On your phone'), steps: [
-                { t: L('رسالة SMS', 'Check your SMS'), d: L('ستصلك رسالة تؤكد أن حسابك في GlobXpay أصبح فعّالًا.', 'You will receive a message confirming your GlobXpay account is active.') },
+                { t: L('رسالة SMS', 'Check your SMS'), d: L('ستصلك رسالة تؤكد أن حسابك في GlobXpay أصبح جاهزًا لاستكمال إجراءات إنشاء الحساب.', 'You will receive a message confirming your GlobXpay account is ready for you to complete the account setup.') },
                 { t: L('تحميل التطبيق', 'Download the app'), d: L('حمّل تطبيق GlobXpay على iPhone أو Android.', 'Get GlobXpay for iPhone or Android.') },
-                { t: L('تسجيل الدخول إلى التطبيق', 'Log in to the app'), d: L('تأكد من اختيار ACCUINDEX، ثم اضغط [[Reference Number Login]] وأكمل خطوات التسجيل.', 'Make sure ACCUINDEX is selected, tap [[Reference Number Login]] and complete onboarding.') },
+                { t: L('تسجيل الدخول إلى التطبيق', 'Log in to the app'), d: L('اضغط على محرك البحث وتأكد من اختيار ACCUINDEX، ثم اضغط [[Reference Number Login]] وأكمل خطوات التسجيل.', 'Tap the search bar and make sure ACCUINDEX is selected, then tap [[Reference Number Login]] and complete onboarding.') },
                 { t: L('شحن المحفظة', 'Fund your wallet'), d: L('أضف رصيدًا إلى حسابك في GlobXpay.', 'Add funds to your GlobXpay account.') }
             ]},
             { title: L('بالعودة إلى بوابة العملاء', 'Back in the Client Portal'), steps: [
-                { t: L('تمويل حساب MT5', 'Fund your MT5'), d: L('ارجع إلى المحفظة في البوابة، وحوّل المبلغ إلى حساب MT5.', 'Go back to the wallet on the portal and transfer the funds to your MT5 account.') }
+                { t: L('تمويل حساب MT5', 'Fund your MT5'), d: L('ارجع إلى المحفظة في البوابة، وحوّل المبلغ إلى حساب MT5. أو يمكنك التمويل من تطبيق GlobXpay عبر خيار [[ادفع إلى Accuindex]].', 'Go back to the wallet on the portal and transfer the funds to your MT5 account. Or fund it from the GlobXpay app with the [[Pay to Accuindex]] option.') }
             ]}
         ]
     },
@@ -222,8 +223,8 @@ const PARTNERS = [
         ]
     },
     qa: [
-        { q: L('كيف أفتح حسابًا؟', 'How do I open an account?'), say: L('ادخل إلى my.accuindex.com واختر [[Client Portal]]، ثم [[Deposit]] ثم [[GlobXpay]]، واختر حسابك، ثم اضغط [[Create Wallet]] واملأ بياناتك. ستصلك رسالة SMS بتفعيل حسابك، بعدها حمّل تطبيق GlobXpay، واختر ACCUINDEX، وادخل عبر [[Reference Number Login]].', 'Go to my.accuindex.com and choose [[Client Portal]], then [[Deposit]] and [[GlobXpay]], select your account, click [[Create Wallet]] and fill in your details. You will get an SMS when your account is active; then download the GlobXpay app, select ACCUINDEX and log in with [[Reference Number Login]].') },
-        { q: L('كيف أحوّل أموالًا إلى حساب التداول؟', 'How do I move money to my trading account?'), say: L('أضف رصيدًا إلى محفظتك في تطبيق GlobXpay، ثم ارجع إلى المحفظة في بوابة العملاء على my.accuindex.com وحوّل المبلغ إلى حساب MT5.', 'Add funds to your wallet in the GlobXpay app, then go back to the wallet in the Client Portal at my.accuindex.com and transfer the funds to your MT5 account.') },
+        { q: L('كيف أفتح حسابًا؟', 'How do I open an account?'), say: L('ادخل إلى my.accuindex.com واختر [[Client Portal]]، ثم [[Deposit]] ثم [[GlobXpay]]، واختر حسابك، ثم اضغط [[Create Wallet]] واملأ بياناتك. ستصلك رسالة تؤكد أن حسابك جاهز لاستكمال إجراءات إنشاء الحساب، بعدها حمّل تطبيق GlobXpay، واضغط على محرك البحث واختر ACCUINDEX، ثم ادخل عبر [[Reference Number Login]] وأكمل خطوات التسجيل.', 'Go to my.accuindex.com and choose [[Client Portal]], then [[Deposit]] and [[GlobXpay]], select your account, click [[Create Wallet]] and fill in your details. You will get a message that your account is ready for you to complete the setup; then download the GlobXpay app, tap the search bar and select ACCUINDEX, log in with [[Reference Number Login]] and complete onboarding.') },
+        { q: L('كيف أحوّل أموالًا إلى حساب التداول؟', 'How do I move money to my trading account?'), say: L('أضف رصيدًا إلى محفظتك في تطبيق GlobXpay، ثم ارجع إلى المحفظة في بوابة العملاء على my.accuindex.com وحوّل المبلغ إلى حساب MT5. أو حوّل من تطبيق GlobXpay مباشرة عبر خيار [[ادفع إلى Accuindex]].', 'Add funds to your wallet in the GlobXpay app, then go back to the wallet in the Client Portal at my.accuindex.com and transfer the funds to your MT5 account. Or transfer straight from the GlobXpay app with the [[Pay to Accuindex]] option.') },
         { q: L('كيف أسحب من حساب التداول؟', 'How do I withdraw from my trading account?'), say: L('يرجى التواصل مع مدير حسابك في Accuindex، فهو من يتولى عمليات السحب.', 'Please contact your Accuindex account manager; they handle withdrawals.') },
         { q: L('هل توجد رسوم على الإيداع أو السحب؟', 'Is there a fee to deposit or withdraw?'), say: L('تدفعها Accuindex: 1.5 دولار (أو 1 دينار) على كل إيداع وكل سحب. لا يوجد عليك أي مبلغ.', 'Accuindex pays it: USD 1.5 (or JOD 1) per deposit and per withdrawal. Nothing is charged to you.') },
         { q: L('كيف أحصل على بطاقة؟', 'How do I get a card?'), say: L('اطلبها من التطبيق، وجميع أنواع البطاقات متاحة.', 'Request it in the app; any card type is available.') },
@@ -236,7 +237,7 @@ const PARTNERS = [
         currency: L('دينار ودولار', 'JOD & USD'),
         opens: L('العميل عبر [[Create Wallet]] في بوابة العملاء', 'Customer, [[Create Wallet]] in the Client Portal'),
         ifCall: L('أرشده خلال خطوات بوابة العملاء', 'Guide them through the Client Portal steps'),
-        deposit: L('بوابة العملاء › المحفظة › حساب MT5', 'Client Portal › wallet › MT5 account'),
+        deposit: L('بوابة العملاء › المحفظة › حساب MT5، أو من التطبيق: [[ادفع إلى Accuindex]]', 'Client Portal › wallet › MT5 account, or in the app: [[Pay to Accuindex]]'),
         withdrawal: L('عن طريق مدير الحساب في Accuindex', 'Through the Accuindex account manager'),
         fee: L('**1.5 دولار / 1 دينار للإيداع والسحب · تدفعها Accuindex**', '**USD 1.5 / JOD 1 each way · Accuindex pays**'),
         cardIssue: L('يطلبها العميل من التطبيق (أي نوع)', 'Customer requests it in the app (any type)'),

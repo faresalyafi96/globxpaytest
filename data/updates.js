@@ -10,6 +10,11 @@
    ============================================================================ */
 const UPDATES = [
     {
+        date: '2026-12-22',
+        title: { ar: 'Accuindex: خطوات فتح الحساب أو تمويل حساب MT5 محدّثة مع زر «نسخ الخطوات»، وقبول جواز السفر الفلسطيني لعرب 48 بشروط', en: 'Accuindex: updated steps to open an account or fund MT5, with a "Copy steps" button; Palestinian passports accepted for Arabs of 48 with conditions' },
+        items: ['partners.accuindex', 'accountCreation.mainAccount', 'troubleshooting.accountCreationIssues']
+    },
+    {
         date: '2026-12-20',
         title: { ar: 'إضافة «إغلاق البطاقة» في البطاقات المدفوعة مسبقًا: الإغلاق نهائي ويتم بطلب من العميل بالبريد الإلكتروني', en: 'Added "Closing a card" under prepaid cards: closure is final and is requested by the customer by email' },
         items: ['cards.closeCard', 'sopBasics.serviceRequests']

@@ -243,9 +243,17 @@ Required documents:
 | Jordanians | National ID |
 | Non-Jordanians living outside Jordan | Passport |
 | Non-Jordanians living in Jordan | Sons of Gaza card, Sons of Jordanian women card, Syrian refugee card, or other documents |
+| Palestinian passport holders (Arabs of 48 only) | Passport issued by the State of Palestine, under the conditions below |
 
 • All documents must be valid
 • The main account holder must be 18 or older
+
+Palestinian passports (Arabs of 48 only):
+Please note that passports issued by the occupied State of Palestine will be accepted for Arabs of 48 only, under the following conditions and procedures:
+1. The Compliance Department must verify the customer's first name and family name, to confirm that the applicant belongs to the Arabs of 48
+2. The customer must provide a supporting Palestinian document, such as the Palestinian ID; if it is not available, a Palestinian document belonging to the customer's father can be provided
+3. Recent proof of income must be provided
+4. Proof of address must be provided
 
 Jordanian customer's ID expired, damaged or lost? Follow these rules:
 • Expired: a valid passport is the only supporting document accepted
@@ -938,6 +946,7 @@ Required documents:
 • Jordanians: national ID
 • Non-Jordanians living outside Jordan: passport
 • Non-Jordanians living in Jordan: Sons of Gaza card, Sons of Jordanian women card, Syrian refugee card, or other documents
+• Palestinian passport: accepted for Arabs of 48 only, with conditions (Compliance check, a supporting Palestinian document, recent proof of income and proof of address). Details in "Opening the Main Account"
 • All documents must be valid, and the main account holder must be 18 or older`
 },
 
